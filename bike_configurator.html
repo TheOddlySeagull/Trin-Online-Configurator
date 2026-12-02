@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IVV Bicycle — Trin experimental configurator</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.bike-layout {display:grid;grid-template-columns:minmax(0,2fr) minmax(240px,1fr);gap:20px;align-items:start}
+#bike-view {height: min(65vh, 640px);min-height:320px;background:#d4d7da;border:1px solid #999}
+#bike-view canvas {display:block;width:100%;height:100%}
+#finishes {display:grid;grid-template-columns:repeat(auto-fill,minmax(95px,1fr));gap:8px;max-height:420px;overflow:auto}
+.finish {cursor:pointer;padding:5px;border:1px solid #888;background:#fff;color:#222;text-align:center}
+.finish[aria-pressed=true] {outline:3px solid #3585bb;outline-offset:-3px}
+.swatch {height:32px;display:block;background-size:cover;background-position:center}
+.bike-tools {display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:12px 0}
+@media(max-width:700px){.bike-layout{grid-template-columns:1fr}}
+</style>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.154.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.154.0/examples/jsm/"}}</script>
+</head>
+<body>
+<header><a href="./index.html"><div class="header-image-cluster"><img class="logo" src="./img/trin_logo.png" alt="Trin Logo"><img class="header-image" src="./img/fancy_trin_text.png" alt="Trin"></div></a></header>
+<main>
+<h2>IVV Bicycle — experimental Trin paint configurator</h2>
+<p>Choose a factory finish or custom colour. Drag to rotate and scroll to zoom.</p>
+<div class="bike-layout"><section><div id="bike-view"></div><p id="status" role="status">Loading bicycle assets…</p><div class="bike-tools"><button id="download" disabled>Download PNG texture</button><button id="reset" disabled>Reset view</button></div></section>
+<section><label for="finish-type">Finish type</label> <select id="finish-type"><option value="factoryColors">Factory paint</option><option value="factoryWraps">Factory wrap</option><option value="factoryWoods">Wood (experimental)</option></select>
+<div class="bike-tools"><label for="custom">Custom colour</label><input id="custom" type="color" value="#F2FAFF"></div>
+<div id="finishes"></div><p id="selected"></p></section></div>
+<p>Original IVV bicycle model by HashimIsaPotato. Assets loaded from the <a href="https://github.com/mklave4d6v8/immersive_vehicles_vanity">Immersive Vehicles Vanity repository</a> (GPL-3.0). Experimental preview only; not a new in-game vehicle.</p>
+</main><script type="module" src="bike_configurator.js"></script>
+</body></html>

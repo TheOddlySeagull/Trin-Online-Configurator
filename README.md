@@ -97,3 +97,7 @@ node scripts/test-configuration-editing.cjs
 
 The existing `node scripts/export-data-to-json.js` utility also reads the new
 palette file when exporting `data.js` values.
+
+## Experimental IVV bicycle (test branch)
+
+Open `bike_configurator.html` through the local HTTP server. The preview loads the pinned upstream IVV OBJ and five original PNG variants directly from GitHub, with credit to HashimIsaPotato. A pixel-difference mask infers the paintable area at runtime; white texture luminance supplies approximate shading. Factory paint, wraps, wood and custom solid colours are available. Download exports the composed 128×128 texture. The mask and shading need visual review before using any exported texture in Minecraft. No bike price, engine, upholstery or saved car configuration is changed. Internet access to GitHub and the Three.js CDN is needed.
