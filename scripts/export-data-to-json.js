@@ -42,12 +42,17 @@ function loadExportedValuesFromFile(inputFilePath) {
   const absPath = path.resolve(process.cwd(), inputFilePath);
   const source = fs.readFileSync(absPath, "utf8");
 
-  if (/(^|\n)\s*import\s/m.test(source)) {
-    throw new Error(
-      "This script only supports files that do not use `import ...`. " +
-        "Please remove imports or inline the data first."
-    );
+  // data.js imports its canonical factory palette from JSON. Inline the palette
+  // only for this Node-based exporter, which evaluates the remaining static data.
+  const paletteImport = /^import\s+paintPalette\s+from\s+["']\.\/paint_palette\.js["'];?\s*$/m;
+  const hasPaletteImport = paletteImport.test(source);
+  const sourceWithoutPaletteImport = source.replace(paletteImport, "");
+  if (/(^|\n)\s*import\s/m.test(sourceWithoutPaletteImport)) {
+    throw new Error("Unsupported imports in data file (except paint_palette.js).");
   }
+  const paintPalette = hasPaletteImport
+    ? JSON.parse(fs.readFileSync(path.join(path.dirname(absPath), "paint_palette.json"), "utf8"))
+    : undefined;
 
   const exportNames = discoverExportedConstNames(source);
   if (exportNames.length === 0) {
@@ -58,19 +63,20 @@ function loadExportedValuesFromFile(inputFilePath) {
 
   // Turn ESM exports into plain declarations so we can evaluate safely inside a function.
   // We only *extract* `export const ...`, but `data.js` also contains `export function ...`.
-  const transformed = source
+  const transformed = sourceWithoutPaletteImport
     .replace(/\bexport\s+const\s+/g, "const ")
     .replace(/\bexport\s+function\s+/g, "function ");
 
   // Evaluate inside a function scope and return only the requested names.
   // This assumes the file consists of plain JS data (objects/arrays/strings/numbers).
   const fn = new Function(
+    "paintPalette",
     "'use strict';\n" +
       transformed +
       `\nreturn { ${exportNames.join(", ")} };\n`
   );
 
-  const values = fn();
+  const values = fn(paintPalette);
   return { exportNames, values };
 }
 

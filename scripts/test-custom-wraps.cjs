@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const { createCanvas, Image } = require('@napi-rs/canvas');
 const storage = new Map();
-const context = vm.createContext({console: {log(){}}, Image, URL, Uint8Array,
+const context = vm.createContext({console: {log(){}}, paintPalette: JSON.parse(fs.readFileSync('paint_palette.json', 'utf8')), Image, URL, Uint8Array,
     localStorage: {getItem: key => storage.get(key) || null, setItem: (key,value) => storage.set(key,value), removeItem: key => storage.delete(key)},
     document: {createElement: () => createCanvas(2,2), getElementById: () => ({replaceWith(){}})},
     resolveAssetURL: url => url, createRenderPanel() {}, accent_enabled: false,

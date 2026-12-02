@@ -1,0 +1,545 @@
+{
+  "factoryColors": [
+    {
+      "name": "Glacier White",
+      "hex": "#F2FAFF",
+      "price": 0
+    },
+    {
+      "name": "White",
+      "hex": "#F2EAD7",
+      "price": 100
+    },
+    {
+      "name": "Ivory",
+      "hex": "#E2D1AF",
+      "price": 200
+    },
+    {
+      "name": "Sand",
+      "hex": "#E1BF92",
+      "price": 200
+    },
+    {
+      "name": "Sandstone",
+      "hex": "#CCB576",
+      "price": 200
+    },
+    {
+      "name": "Sage",
+      "hex": "#B6B99E",
+      "price": 200
+    },
+    {
+      "name": "Silver",
+      "hex": "#757C7F",
+      "price": 0
+    },
+    {
+      "name": "Iron Gray",
+      "hex": "#5B595A",
+      "price": 100
+    },
+    {
+      "name": "Tungsten",
+      "hex": "#3F3F3F",
+      "price": 150
+    },
+    {
+      "name": "Jet Black",
+      "hex": "#2B2C2B",
+      "price": 100
+    },
+    {
+      "name": "Deep Black",
+      "hex": "#101111",
+      "price": 0
+    },
+    {
+      "name": "Sky Blue",
+      "hex": "#6A9BFC",
+      "price": 250
+    },
+    {
+      "name": "Patrol Blue",
+      "hex": "#4079B2",
+      "price": 100
+    },
+    {
+      "name": "Teal",
+      "hex": "#258BC8",
+      "price": 250
+    },
+    {
+      "name": "Ocean Blue",
+      "hex": "#034DAC",
+      "price": 250
+    },
+    {
+      "name": "Electric Blue",
+      "hex": "#012775",
+      "price": 250
+    },
+    {
+      "name": "Sapphire",
+      "hex": "#2D3170",
+      "price": 250
+    },
+    {
+      "name": "Lavender Blue",
+      "hex": "#3F497F",
+      "price": 250
+    },
+    {
+      "name": "Seafoam",
+      "hex": "#9FE2BF",
+      "price": 200
+    },
+    {
+      "name": "Soft Green",
+      "hex": "#759856",
+      "price": 200
+    },
+    {
+      "name": "Emerald",
+      "hex": "#087847",
+      "price": 250
+    },
+    {
+      "name": "Oak Green",
+      "hex": "#2E602F",
+      "price": 250
+    },
+    {
+      "name": "Spruce",
+      "hex": "#0C3315",
+      "price": 250
+    },
+    {
+      "name": "Cold Spruce",
+      "hex": "#183D36",
+      "price": 250
+    },
+    {
+      "name": "Military Green",
+      "hex": "#3A3F2F",
+      "price": 250
+    },
+    {
+      "name": "Steel Blue",
+      "hex": "#366473",
+      "price": 250
+    },
+    {
+      "name": "Lemon Yellow",
+      "hex": "#EFEA36",
+      "price": 250
+    },
+    {
+      "name": "Buttercup",
+      "hex": "#F8CD32",
+      "price": 250
+    },
+    {
+      "name": "Sunshine Yellow",
+      "hex": "#FFCD02",
+      "price": 250
+    },
+    {
+      "name": "Honey",
+      "hex": "#FD8D03",
+      "price": 250
+    },
+    {
+      "name": "Gramados Amber",
+      "hex": "#FF6400",
+      "price": 250
+    },
+    {
+      "name": "Fire Orange",
+      "hex": "#FB3700",
+      "price": 250
+    },
+    {
+      "name": "Orange Red",
+      "hex": "#EA6136",
+      "price": 250
+    },
+    {
+      "name": "Tomato",
+      "hex": "#D62A36",
+      "price": 250
+    },
+    {
+      "name": "Ruby",
+      "hex": "#B1272B",
+      "price": 250
+    },
+    {
+      "name": "Fire Red",
+      "hex": "#C50000",
+      "price": 250
+    },
+    {
+      "name": "Blood Red",
+      "hex": "#650001",
+      "price": 250
+    },
+    {
+      "name": "Carmin Red",
+      "hex": "#96001B",
+      "price": 250
+    },
+    {
+      "name": "Milk Coffee",
+      "hex": "#996F55",
+      "price": 250
+    },
+    {
+      "name": "Brown",
+      "hex": "#4C321F",
+      "price": 250
+    },
+    {
+      "name": "Chocolate",
+      "hex": "#2D1A0F",
+      "price": 250
+    },
+    {
+      "name": "Caramel",
+      "hex": "#65350F",
+      "price": 250
+    },
+    {
+      "name": "Amber",
+      "hex": "#4E0C00",
+      "price": 250
+    },
+    {
+      "name": "Gunstock",
+      "hex": "#1A0B01",
+      "price": 300
+    },
+    {
+      "name": "Midnight Purple",
+      "hex": "#0D0037",
+      "price": 250
+    },
+    {
+      "name": "Plum",
+      "hex": "#3E1744",
+      "price": 250
+    },
+    {
+      "name": "Grape",
+      "hex": "#7F3F5B",
+      "price": 250
+    },
+    {
+      "name": "Pink",
+      "hex": "#FF7FB6",
+      "price": 200
+    },
+    {
+      "name": "Fuchsia",
+      "hex": "#C82260",
+      "price": 250
+    },
+    {
+      "name": "Vibrant Red",
+      "hex": "#FF0C0C",
+      "price": 300
+    },
+    {
+      "name": "Pink Candy",
+      "hex": "#FF00DC",
+      "price": 300
+    },
+    {
+      "name": "Dark Pink Candy",
+      "hex": "#B200FF",
+      "price": 300
+    },
+    {
+      "name": "Vibrant Purple",
+      "hex": "#4800FF",
+      "price": 300
+    },
+    {
+      "name": "Turquoise",
+      "hex": "#00FF90",
+      "price": 300
+    },
+    {
+      "name": "Slime Lime",
+      "hex": "#00FF21",
+      "price": 300
+    },
+    {
+      "name": "Citrus",
+      "hex": "#97C004",
+      "price": 300
+    }
+  ],
+  "factoryWraps": [
+    {
+      "name": "Carbon Fiber",
+      "texture": "https://trin.legends-of-gramdatis.com/car_texture_layers/wraps/Carbon_Fiber.png",
+      "price": 3000
+    },
+    {
+      "name": "Chrome",
+      "texture": "https://trin.legends-of-gramdatis.com/car_texture_layers/wraps/Chrome.png",
+      "price": 2000
+    },
+    {
+      "name": "Coal Edition",
+      "texture": "https://trin.legends-of-gramdatis.com/car_texture_layers/wraps/Coal_Edition.png",
+      "price": 1250
+    },
+    {
+      "name": "Tungsten Edition",
+      "texture": "https://trin.legends-of-gramdatis.com/car_texture_layers/wraps/Tungsten_Edition.png",
+      "price": 1450
+    },
+    {
+      "name": "Redstone Edition",
+      "texture": "https://trin.legends-of-gramdatis.com/car_texture_layers/wraps/Redstone_Edition.png",
+      "price": 1300
+    },
+    {
+      "name": "Iron Edition",
+      "texture": "https://trin.legends-of-gramdatis.com/car_texture_layers/wraps/Iron_Edition.png",
+      "price": 1300
+    },
+    {
+      "name": "Quartz Edition",
+      "texture": "https://trin.legends-of-gramdatis.com/car_texture_layers/wraps/Quartz_Edition.png",
+      "price": 1300
+    },
+    {
+      "name": "Lapis Lazuli Edition",
+      "texture": "https://trin.legends-of-gramdatis.com/car_texture_layers/wraps/Lapis_Lazuli_Edition.png",
+      "price": 1400
+    },
+    {
+      "name": "Silver Edition",
+      "texture": "https://trin.legends-of-gramdatis.com/car_texture_layers/wraps/Silver_Edition.png",
+      "price": 1750
+    },
+    {
+      "name": "Gold Edition",
+      "texture": "https://trin.legends-of-gramdatis.com/car_texture_layers/wraps/Gold_Edition.png",
+      "price": 2000
+    },
+    {
+      "name": "Diamond Edition",
+      "texture": "https://trin.legends-of-gramdatis.com/car_texture_layers/wraps/Diamond_Edition.png",
+      "price": 2500
+    },
+    {
+      "name": "Emerald Edition",
+      "texture": "https://trin.legends-of-gramdatis.com/car_texture_layers/wraps/Emerald_Edition.png",
+      "price": 2500
+    },
+    {
+      "name": "Rugged Blue",
+      "texture": "https://trin.legends-of-gramdatis.com/car_texture_layers/wraps/Rugged_Blue.png",
+      "price": 2100
+    },
+    {
+      "name": "Rugged Orange",
+      "texture": "https://trin.legends-of-gramdatis.com/car_texture_layers/wraps/Rugged_Orange.png",
+      "price": 2100
+    },
+    {
+      "name": "Rugged Yellow",
+      "texture": "https://trin.legends-of-gramdatis.com/car_texture_layers/wraps/Rugged_Yellow.png",
+      "price": 2100
+    },
+    {
+      "name": "Old Metal",
+      "texture": "https://trin.legends-of-gramdatis.com/car_texture_layers/wraps/Old_Metal.jpg",
+      "price": 1500
+    },
+    {
+      "name": "Wicker_Braid",
+      "texture": "https://trin.legends-of-gramdatis.com/car_texture_layers/wraps/Wicker_Braid.png",
+      "price": 1750
+    },
+    {
+      "name": "Camo Yellow Desert",
+      "texture": "https://trin.legends-of-gramdatis.com/car_texture_layers/wraps/Camo_Yellow_Desert.png",
+      "price": 2500
+    },
+    {
+      "name": "Camo Red Desert",
+      "texture": "https://trin.legends-of-gramdatis.com/car_texture_layers/wraps/Camo_Red_Desert.png",
+      "price": 2500
+    },
+    {
+      "name": "Camo Forest",
+      "texture": "https://trin.legends-of-gramdatis.com/car_texture_layers/wraps/Camo_Forest.png",
+      "price": 2500
+    },
+    {
+      "name": "Camo Plain",
+      "texture": "https://trin.legends-of-gramdatis.com/car_texture_layers/wraps/Camo_Plain.png",
+      "price": 2500
+    },
+    {
+      "name": "Camo Snow",
+      "texture": "https://trin.legends-of-gramdatis.com/car_texture_layers/wraps/Camo_Snow.png",
+      "price": 2500
+    },
+    {
+      "name": "Drive School",
+      "texture": "https://trin.legends-of-gramdatis.com/car_texture_layers/wraps/Drive_School.png",
+      "price": 1200
+    },
+    {
+      "name": "Leopard",
+      "texture": "https://trin.legends-of-gramdatis.com/car_texture_layers/wraps/Leopard.png",
+      "price": 1750
+    },
+    {
+      "name": "Zebra",
+      "texture": "https://trin.legends-of-gramdatis.com/car_texture_layers/wraps/Zebra.png",
+      "price": 1750
+    },
+    {
+      "name": "Tiger",
+      "texture": "https://trin.legends-of-gramdatis.com/car_texture_layers/wraps/Tiger.png",
+      "price": 1750
+    },
+    {
+      "name": "Panther",
+      "texture": "https://trin.legends-of-gramdatis.com/car_texture_layers/wraps/Panther.png",
+      "price": 1750
+    },
+    {
+      "name": "Cow",
+      "texture": "https://trin.legends-of-gramdatis.com/car_texture_layers/wraps/Cow.png",
+      "price": 1750
+    },
+    {
+      "name": "Girafe",
+      "texture": "https://trin.legends-of-gramdatis.com/car_texture_layers/wraps/Girafe.png",
+      "price": 1750
+    },
+    {
+      "name": "Snow_Panther",
+      "texture": "https://trin.legends-of-gramdatis.com/car_texture_layers/wraps/Snow_Panther.png",
+      "price": 1750
+    },
+    {
+      "name": "Spongebob",
+      "texture": "https://trin.legends-of-gramdatis.com/car_texture_layers/wraps/Sponge_Bob.png",
+      "price": 1150
+    },
+    {
+      "name": "Plentiful Cave",
+      "texture": "https://trin.legends-of-gramdatis.com/car_texture_layers/wraps/Plentiful_Cave.png",
+      "price": 1150
+    },
+    {
+      "name": "Halloween Pumpkin",
+      "texture": "https://trin.legends-of-gramdatis.com/car_texture_layers/wraps/pumpkins.png",
+      "price": 1750
+    },
+    {
+      "name": "Halloween Bloody Scales",
+      "texture": "https://trin.legends-of-gramdatis.com/car_texture_layers/wraps/spooky_scales.png",
+      "price": 2000
+    },
+    {
+      "name": "Iridescent",
+      "texture": "https://trin.legends-of-gramdatis.com/car_texture_layers/wraps/iridescence.png",
+      "price": 2000
+    },
+    {
+      "name": "Black Marble",
+      "texture": "https://trin.legends-of-gramdatis.com/car_texture_layers/wraps/black_marble.png",
+      "price": 2000
+    },
+    {
+      "name": "Black Granite",
+      "texture": "https://trin.legends-of-gramdatis.com/car_texture_layers/wraps/black_granite.png",
+      "price": 2000
+    },
+    {
+      "name": "Blue Sodalite",
+      "texture": "https://trin.legends-of-gramdatis.com/car_texture_layers/wraps/blue_sodalite.png",
+      "price": 2000
+    },
+    {
+      "name": "Golden Marble",
+      "texture": "https://trin.legends-of-gramdatis.com/car_texture_layers/wraps/golden_marble.png",
+      "price": 2000
+    },
+    {
+      "name": "Rosso Asiago",
+      "texture": "https://trin.legends-of-gramdatis.com/car_texture_layers/wraps/rosso_asiago.png",
+      "price": 2000
+    },
+    {
+      "name": "Verde Indio",
+      "texture": "https://trin.legends-of-gramdatis.com/car_texture_layers/wraps/verde_indio.png",
+      "price": 2000
+    },
+    {
+      "name": "White Marble",
+      "texture": "https://trin.legends-of-gramdatis.com/car_texture_layers/wraps/white_marble.png",
+      "price": 2000
+    },
+    {
+      "name": "Yellow Onyx",
+      "texture": "https://trin.legends-of-gramdatis.com/car_texture_layers/wraps/yellow_onyx.png",
+      "price": 2000
+    }
+  ],
+  "factoryWoods": [
+    {
+      "name": "Dark Walnut",
+      "texture": "https://trin.legends-of-gramdatis.com/car_texture_layers/woods/Dark_Walnut.png",
+      "exterior_price": 1000,
+      "interior_price": 400
+    },
+    {
+      "name": "Early American",
+      "texture": "https://trin.legends-of-gramdatis.com/car_texture_layers/woods/Early_American.png",
+      "exterior_price": 1000,
+      "interior_price": 400
+    },
+    {
+      "name": "Ebony",
+      "texture": "https://trin.legends-of-gramdatis.com/car_texture_layers/woods/Ebony.png",
+      "exterior_price": 1000,
+      "interior_price": 400
+    },
+    {
+      "name": "Golden Pecan",
+      "texture": "https://trin.legends-of-gramdatis.com/car_texture_layers/woods/Golden_Pecan.png",
+      "exterior_price": 1000,
+      "interior_price": 400
+    },
+    {
+      "name": "Provincial",
+      "texture": "https://trin.legends-of-gramdatis.com/car_texture_layers/woods/Provincial.png",
+      "exterior_price": 1000,
+      "interior_price": 400
+    },
+    {
+      "name": "Sedona Red",
+      "texture": "https://trin.legends-of-gramdatis.com/car_texture_layers/woods/Sedona_Red.png",
+      "exterior_price": 1000,
+      "interior_price": 400
+    },
+    {
+      "name": "Cherry",
+      "texture": "https://trin.legends-of-gramdatis.com/car_texture_layers/woods/Cherry.png",
+      "exterior_price": 1000,
+      "interior_price": 400
+    }
+  ]
+}
