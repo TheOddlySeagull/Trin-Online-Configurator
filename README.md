@@ -73,3 +73,27 @@ vehicle model as their initial name and receive stable IDs automatically.
 ```bash
 node scripts/test-configuration-editing.cjs
 ```
+
+## Factory paint palette (data-driven)
+
+Edit **`paint_palette.json`** to add or change factory exterior finishes. It contains
+three arrays: `factoryColors` (name, hex, price), `factoryWraps` (name, texture,
+price), and `factoryWoods` (name, texture, exterior_price, interior_price).
+Wood finishes are also available for interior accents.
+
+`paint_palette.js` fetches this file when the site loads. The existing
+`factoryColors`, `factoryWraps`, and `factoryWoods` exports from `data.js`
+are preserved, so paint selectors, texture generation, and saved configurations
+continue to use the same names. **Avoid renaming existing finishes**: saved
+configurations refer to them by name. Serve the site over HTTP(S) rather than
+opening HTML using `file://` (see Local preview).
+
+To check the palette and its integration:
+
+```bash
+node scripts/test-paint-palette.cjs
+node scripts/test-configuration-editing.cjs
+```
+
+The existing `node scripts/export-data-to-json.js` utility also reads the new
+palette file when exporting `data.js` values.

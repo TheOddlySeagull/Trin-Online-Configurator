@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const { randomUUID } = require('node:crypto');
 const values = new Map();
-const context = vm.createContext({console, crypto:{randomUUID}, localStorage:{
+const context = vm.createContext({console, paintPalette: JSON.parse(fs.readFileSync('paint_palette.json', 'utf8')), crypto:{randomUUID}, localStorage:{
     getItem: key => values.get(key) || null,
     setItem: (key,value) => values.set(key,value),
 }});
