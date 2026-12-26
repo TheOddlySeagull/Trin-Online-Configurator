@@ -1,6 +1,6 @@
 import { loadCustomWraps } from "./custom_wraps.js";
 import { delete_saved_configuration, calculatePrice, save_new_configuration, get_saved_configurations } from "./comunicator.js";
-import { trinCarModels, partMapping, get_texture, get_interior_texture_type } from "./data.js";
+import { get_vehicle_model, get_vehicle_id, partMapping, get_texture, get_interior_texture_type } from "./data.js";
 import { addTextureToModel } from "./three_model_viewer.js";
 import { createRenderPanel } from "./configurator_renderer.js";
 import * as THREE from 'three';
@@ -257,13 +257,14 @@ export function create_saved_configuration_card(configuration) {
     renderer.classList.add('saved-configuration-card-renderer');
 
     // Get the model from the trinCarModels array
-    const model = trinCarModels.find((model) => model.variant === configuration.model);
+    const model = get_vehicle_model(configuration);
 
     // Create a renderer using createRenderPanel
-    const rendererPanel = createRenderPanel(model, configuration.texture_url);
-
-    // Add the renderer to the renderer div
-    renderer.appendChild(rendererPanel);
+    if (model) {
+        renderer.appendChild(createRenderPanel(model, configuration.texture_url));
+    } else {
+        renderer.textContent = 'Vehicle is not available in the current catalogue.';
+    }
 
     //----------------------------------------------------------------------------------------------------------
 
@@ -331,8 +332,9 @@ export function create_saved_configuration_card(configuration) {
     const editButton = document.createElement('button');
     editButton.classList.add('saved-configuration-card-button');
     editButton.textContent = 'Edit';
+    editButton.disabled = !model;
     editButton.addEventListener('click', () => {
-        const params = new URLSearchParams({ model: configuration.model, edit: configuration.id });
+        const params = new URLSearchParams({ model: get_vehicle_id(model) || configuration.model, edit: configuration.id });
         window.location.href = `trin_configurator.html?${params}`;
     });
     buttonLine.appendChild(editButton);
