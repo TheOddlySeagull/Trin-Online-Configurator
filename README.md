@@ -123,3 +123,43 @@ store the Minecraft identity separately; old saves and imported JSON are
 migrated against the catalogue. Unknown explicit IDs are not silently remapped.
 This metadata is the foundation for future Minecraft package exports, not a
 JAR exporter by itself. The experimental bike page is separate from this catalogue.
+
+## Experimental Minecraft 1.12.2 JAR export
+
+This proof of concept is intentionally limited to a **saved Heavorum Crew Cab
+Dually** configuration. Open My Configurations and click **Test Minecraft JAR
+(1.12.2)** on its card. The browser generates an independent JAR locally,
+including a 512×512 vehicle texture, a transparent 128×128 inventory icon
+rendered from the saved model, skin definition, pack metadata and a Java 8
+Forge loader. No upload or server-side build is needed.
+
+Test in a disposable Minecraft 1.12.2 instance with Forge, Immersive Vehicles
+24.0.0 or later, Trin Civil Pack V3/V4 and Trin Part Pack. Put the JAR in the
+mods folder on both server and client if testing multiplayer. In creative mode,
+look under the Trin Civil Pack for the Heavorum named after your configuration.
+Confirm the item icon, placement, exterior texture, and that original skins
+still work. Re-exporting the same saved configuration uses the same pack and
+skin identity; replace its old JAR rather than installing both.
+
+The exported skin reuses the factory vehicle and references the original
+pack's assets, with unique names derived from the configuration UUID. Mechanical
+parts are unchanged. Gray seat tone and the factory Glacier White/Gray crafting
+recipe are placeholders; the actual saved 512×512 texture is preserved.
+The current prototype requires WebGL for its inventory icon and does not
+support other vehicles or Minecraft versions. In-game verification is pending.
+
+The empty Java loader source is in `scripts/forge1122/ForgePackLoader.java`.
+The browser embeds its Java 8 class bytes and substitutes the fixed-length
+UUID placeholder in the class name and annotation. It was compiled against
+the signature of Forge's Mod annotation; no stub annotation is bundled in
+the generated JAR. The export only writes ZIP entries and does not execute
+any Java code in the browser.
+
+Run automated checks (the optional path writes a synthetic test archive):
+
+```bash
+node scripts/test-minecraft-pack-export.cjs /tmp/trin-export-test.jar
+unzip -t /tmp/trin-export-test.jar
+node scripts/test-configuration-editing.cjs
+node scripts/test-vehicle-identity.cjs
+```
