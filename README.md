@@ -109,8 +109,11 @@ Run `node scripts/test-bike-paint-mask.cjs` to check that variant-only basket an
 Every catalogue entry explicitly declares `minecraft: { packID, systemName }`,
 using the pack namespace and vehicle JSON filename (without the extension).
 Where the current Civil Pack V3/V4 offers several trim definitions and the
-configurator does not distinguish them, Root (civil) or TQ1 (utility) is the
-initial target. Ropy Nova and Keipan Cross have their own Comfort definitions.
+configurator does not distinguish them, the highest available trim is the
+target: Substantial or Comfort (civil), and TQ3 (utility). Ropy and Ropy Nova,
+as well as Keipan and Keipan Cross, retain their separate Root and Comfort
+definitions. Former Root/TQ1 references from the initial export branch resolve
+to the new defaults where there is no distinct catalogue variant.
 The deprecated Footpather V3 and Ropy 2 door have no matching current vehicle
 JSON, so their mapping is deliberately null. They remain configurable.
 

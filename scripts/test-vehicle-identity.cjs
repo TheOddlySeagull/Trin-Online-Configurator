@@ -24,6 +24,14 @@ for (const m of models) {
 }
 const car = context.get_vehicle_model('Heavorum Crew Cab Dually');
 assert.equal(context.get_vehicle_id(car), 'iv_tcp_v3_civil:trin_heavorum_crewcab_dually');
+assert.equal(context.get_vehicle_id(context.get_vehicle_model('Bultizorg Crew Cab Dually')), 'iv_tcp_v3_civil:trin_bultizorg_substantial');
+assert.equal(context.get_vehicle_id(context.get_vehicle_model('Econobox Cabriolet')), 'iv_tcp_v3_civil:trin_econobox_cabrio_c_comfort');
+assert.equal(context.get_vehicle_id(context.get_vehicle_model('Foragon Pickup')), 'iv_tcp_v3_utility:trin_foragon_nrml_pickup_tq3');
+assert.equal(context.get_vehicle_id(context.get_vehicle_model('Ropy 4 door')), 'iv_tcp_v3_civil:trin_ropy_4door_root');
+assert.equal(context.get_vehicle_id(context.get_vehicle_model('Keipan')), 'iv_tcp_v3_civil:trin_keipan_root');
+assert.equal(context.get_vehicle_model('iv_tcp_v3_civil:trin_bultizorg_root').variant, 'Bultizorg Crew Cab Dually');
+assert.equal(context.get_vehicle_model('iv_tcp_v3_utility:trin_foragon_nrml_pickup_tq1').variant, 'Foragon Pickup');
+assert.equal(context.get_vehicle_id(context.save_new_configuration({model:'Econobox Cabriolet', minecraft:{packID:'iv_tcp_v3_civil', systemName:'trin_econobox_cabrio_c_root'}})), 'iv_tcp_v3_civil:trin_econobox_cabrio_c_comfort');
 assert.equal(context.get_vehicle_id(context.get_vehicle_model('Ropy Nova 4 door')), 'iv_tcp_v3_civil:trin_ropy_4door_comfort');
 assert.equal(context.get_vehicle_id(context.get_vehicle_model('Keipan Cross')), 'iv_tcp_v3_civil:trin_keipan_comfort');
 assert.equal(context.get_vehicle_id(context.get_vehicle_model('Formula F1')), 'iv_tcp_v3_txs:trin_formula');
