@@ -19,13 +19,13 @@ function chunk(type, data) {
     checksum.writeUInt32BE(crc32(payload));
     return Buffer.concat([length, payload, checksum]);
 }
-function png(size, color) {
+function png(size, color, height = size) {
     const header = Buffer.alloc(13);
     header.writeUInt32BE(size, 0);
-    header.writeUInt32BE(size, 4);
+    header.writeUInt32BE(height, 4);
     header[8] = 8; header[9] = 6;
-    const pixels = Buffer.alloc(size * (size * 4 + 1));
-    for (let y = 0; y < size; y++) {
+    const pixels = Buffer.alloc(height * (size * 4 + 1));
+    for (let y = 0; y < height; y++) {
         for (let x = 0; x < size; x++) pixels.set(color, y * (size * 4 + 1) + 1 + x * 4);
     }
     return Buffer.concat([
@@ -76,12 +76,15 @@ function readZip(bytes) {
 }
 
 (async () => {
-    const src = fs.readFileSync(path.join(__dirname, '../minecraft_pack_export.js'), 'utf8');
-    const {buildTestPack, createTestPackFiles, isTestExportVehicle, getSkinSubName} =
+    const metadata = fs.readFileSync(path.join(__dirname, '../minecraft_vehicle_export_data.js'), 'utf8');
+    const metadataURL = 'data:text/javascript;base64,' + Buffer.from(metadata).toString('base64');
+    const src = fs.readFileSync(path.join(__dirname, '../minecraft_pack_export.js'), 'utf8')
+        .replace('./minecraft_vehicle_export_data.js', metadataURL);
+    const {buildTestPack, createTestPackFiles, isTestExportVehicle, getSkinSubName, createGaragePackFiles, buildGaragePack, planGarageExport, getExportMetadata} =
         await import('data:text/javascript;base64,' + Buffer.from(src).toString('base64'));
     const minecraft = {packID:'iv_tcp_v3_civil', systemName:'trin_heavorum_crewcab_dually'};
     const id = '12345678-1234-4234-8234-123456789abc';
-    const configuration = {id, minecraft, name:'Custom Heavorum 紫', model:'Heavorum Crew Cab Dually', paint_layers:['Glacier White', 'Ruby'], interior:'Black'};
+    const configuration = {id, minecraft, name:'Custom Heavorum 紫', model:'Heavorum Crew Cab Dually', paint_layers:['Glacier White', 'Ruby'], interior:'Black', texture_url:'data:image/png;base64,abc'};
     const texture = png(512, [120,30,70,255]);
     const icon = png(128, [40,50,60,255]);
     const packID = 'trin_garage_' + id.replaceAll('-', '');
@@ -100,7 +103,7 @@ function readZip(bytes) {
     assert.throws(() => getSkinSubName({paint_layers:[], interior:'Gray'}), /no exterior/);
     assert.throws(() => getSkinSubName({paint_layers:['Ruby']}), /Missing/);
     assert.throws(() => buildTestPack({...configuration, id:'../../unsafe'}, texture, icon), /UUID/);
-    assert.throws(() => buildTestPack({...configuration, minecraft: null}, texture, icon), /Heavorum/);
+    assert.throws(() => buildTestPack({...configuration, minecraft: null}, texture, icon), /not supported/);
     assert.throws(() => buildTestPack(configuration, icon, icon), /512/);
     assert.throws(() => buildTestPack(configuration, texture, Buffer.from('not PNG')), /PNG/);
     const {filename, blob} = buildTestPack(configuration, texture, icon);
@@ -139,7 +142,61 @@ function readZip(bytes) {
     assert.notEqual(other.packID, packID);
     assert.equal(other.subName, definition.subName); // Same appearance, same item ID.
     assert.notEqual(createTestPackFiles({...configuration, interior:"Gray"}, texture, icon).subName, definition.subName);
+    // A real garage combines skins on one vehicle and across multiple namespaces.
+    const keipan = {...configuration, model:'Keipan', name:'Small car',
+        minecraft:{packID:'iv_tcp_v3_civil',systemName:'trin_keipan_root'}, paint_layers:['Sky Blue'], interior:'Gray'};
+    const bus = {...configuration, model:'Transortus Crystal City Bus', name:'Bus',
+        minecraft:{packID:'iv_tcp_v3_utility',systemName:'trin_transortus_crystal'}, paint_layers:['Ruby'], interior:'Gray'};
+    const another = {...configuration, name:'Second Heavorum', interior:'Gray'};
+    const duplicate = {...configuration, name:'Latest copy'};
+    const unsupported = {...configuration, name:'Unavailable', minecraft:null};
+    const plan = planGarageExport([configuration, another, keipan, bus, duplicate, unsupported]);
+    assert.equal(plan.entries.length, 4);
+    assert.equal(plan.skipped.length, 2);
+    assert.equal(plan.entries[0].configuration.name, 'Latest copy');
+    assert.match(plan.skipped[1].reason, /Duplicate/);
+    const entries = [
+        {configuration, texture, icon},
+        {configuration:another, texture, icon},
+        {configuration:keipan, texture:png(512,[20,30,40,255],256), icon},
+        {configuration:bus, texture:png(1024,[40,20,30,255],512), icon},
+    ];
+    const garage = buildGaragePack(entries, id);
+    const allFiles = readZip(Buffer.from(await garage.blob.arrayBuffer()));
+    assert.equal(allFiles.size, 16); // Five metadata, three skin definitions, eight PNGs.
+    const garageMeta = JSON.parse(allFiles.get(assets + '/packdefinition.json'));
+    assert.equal(garageMeta.packName, 'My Garage');
+    assert.deepEqual(garageMeta.dependents, ['iv_tcp_v3_civil','iv_tcp_v3_utility']);
+    const heavorumSkin = JSON.parse(allFiles.get(assets + '/jsondefs/skins/trin_heavorum_crewcab_dually.json'));
+    assert.equal(heavorumSkin.definitions.length, 2);
+    const busSkin = JSON.parse(allFiles.get(assets + '/jsondefs/skins/trin_transortus_crystal.json'));
+    assert.equal(busSkin.definitions[0].modelName, 'trin_transortus');
+    assert.deepEqual(busSkin.definitions[0].partTones, ['_gray','_8']);
+    assert.throws(() => createGaragePackFiles([...entries, entries[0]], id), /Duplicate/);
+    assert.throws(() => createGaragePackFiles([{configuration:keipan, texture, icon}], id), /512×256/);
+    const catalogText = fs.readFileSync(path.join(__dirname, '../data.js'),'utf8');
+    const ids = [...catalogText.matchAll(/minecraft: \{ packID: "([^"]+)", systemName: "([^"]+)" \}/g)];
+    assert.equal(ids.length, 51);
+    for (const [,packID,systemName] of ids) {
+        const m = getExportMetadata({minecraft:{packID,systemName}});
+        assert.ok(m, systemName);
+        assert.equal(m.extraMaterialLists.length, 1);
+    }
+    // Exercise every mapped catalogue vehicle in one archive.
+    const textureFixtures = new Map([
+        ['512x512',texture], ['512x256',entries[2].texture], ['1024x512',entries[3].texture],
+    ]);
+    const wholeCatalogue = ids.map(([,packID,systemName]) => {
+        const configuration = {model:systemName,minecraft:{packID,systemName},
+            name:systemName,paint_layers:['Ruby'],interior:'Gray'};
+        const m = getExportMetadata(configuration);
+        return {configuration,texture:textureFixtures.get(m.textureDimensions.join('x')),icon};
+    });
+    const fullGarage = buildGaragePack(wholeCatalogue,id);
+    const fullArchive = readZip(Buffer.from(await fullGarage.blob.arrayBuffer()));
+    assert.equal(fullArchive.size, 5 + 51 * 3);
+    if (process.argv[3]) fs.writeFileSync(process.argv[3], Buffer.from(await fullGarage.blob.arrayBuffer()));
     // Optionally leave a unit-test JAR for JVM/ZIP-tool verification.
     if (process.argv[2]) fs.writeFileSync(process.argv[2], bytes);
-    console.log('PASS: JAR paths, ZIP central directory and CRCs, original PNG bytes, Java 8 loader, unique IDs and validation');
+    console.log('PASS: JAR paths, ZIP central directory and CRCs, original PNG bytes, Java 8 loader, 51-vehicle multi-pack export, duplicate and unsupported handling');
 })().catch(error => { console.error(error); process.exitCode = 1; });
