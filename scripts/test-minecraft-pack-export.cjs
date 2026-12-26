@@ -77,15 +77,28 @@ function readZip(bytes) {
 
 (async () => {
     const src = fs.readFileSync(path.join(__dirname, '../minecraft_pack_export.js'), 'utf8');
-    const {buildTestPack, createTestPackFiles, isTestExportVehicle} =
+    const {buildTestPack, createTestPackFiles, isTestExportVehicle, getSkinSubName} =
         await import('data:text/javascript;base64,' + Buffer.from(src).toString('base64'));
     const minecraft = {packID:'iv_tcp_v3_civil', systemName:'trin_heavorum_crewcab_dually'};
     const id = '12345678-1234-4234-8234-123456789abc';
-    const configuration = {id, minecraft, name:'Custom Heavorum 紫', model:'Heavorum Crew Cab Dually'};
+    const configuration = {id, minecraft, name:'Custom Heavorum 紫', model:'Heavorum Crew Cab Dually', paint_layers:['Glacier White', 'Ruby'], interior:'Black'};
     const texture = png(512, [120,30,70,255]);
     const icon = png(128, [40,50,60,255]);
     const packID = 'trin_garage_' + id.replaceAll('-', '');
     assert.ok(isTestExportVehicle(configuration));
+    assert.equal(getSkinSubName(configuration), '_glacierwhiteandruby_black');
+    assert.equal(getSkinSubName({paint_layers:['Halloween Pumpkin'], interior:'Gray'}), '_pumpkin_gray');
+    assert.equal(getSkinSubName({paint_layers:['Halloween Bloody Scales'], interior:'Black'}), '_bloodyscales_black');
+    assert.equal(getSkinSubName({paint_layers:['Black Marble'], interior:'Gray & Blue'}), '_blackmarble_grayblue');
+    assert.equal(getSkinSubName({paint_layers:['Deep Black', 'Ivory', 'Midnight Purple'], interior:'Brown'}), '_deepblackandivoryandmidnightpurple_brown');
+    assert.equal(getSkinSubName({paint_layers:['Ruby', 'Glacier White'], interior:'Black'}), '_rubyandglacierwhite_black');
+    assert.equal(getSkinSubName({paint_layers:['Ruby', 'Ruby'], interior:'Tan'}), '_rubyandruby_tan');
+    assert.equal(getSkinSubName({paint_layers:['#AABBCC', 'Dark Walnut'], interior:'White'}), '_hexaabbccanddarkwalnut_white');
+    const customSource = 'data:image/png;base64,abc';
+    assert.equal(getSkinSubName({paint_layers:[customSource], interior:'Gray'}, [{texture:customSource, name:'My Special Wrap'}]), '_myspecialwrap_gray');
+    assert.throws(() => getSkinSubName({paint_layers:[customSource], interior:'Gray'}), /no name/);
+    assert.throws(() => getSkinSubName({paint_layers:[], interior:'Gray'}), /no exterior/);
+    assert.throws(() => getSkinSubName({paint_layers:['Ruby']}), /Missing/);
     assert.throws(() => buildTestPack({...configuration, id:'../../unsafe'}, texture, icon), /UUID/);
     assert.throws(() => buildTestPack({...configuration, minecraft: null}, texture, icon), /Heavorum/);
     assert.throws(() => buildTestPack(configuration, icon, icon), /512/);
@@ -107,6 +120,7 @@ function readZip(bytes) {
     assert.deepEqual(skin.general, minecraft);
     const definition = skin.definitions[0];
     assert.match(definition.name, /Custom Heavorum 紫/);
+    assert.equal(definition.subName, "_glacierwhiteandruby_black");
     assert.equal(definition.modelName, minecraft.systemName);
     assert.equal(definition.extraMaterialLists.length, 1);
     assert.deepEqual(definition.partTones, ['_gray']);
@@ -123,7 +137,8 @@ function readZip(bytes) {
     assert.equal(createTestPackFiles(configuration, texture, icon).subName, definition.subName);
     const other = createTestPackFiles({...configuration, id:'22345678-1234-4234-8234-123456789abc'}, texture, icon);
     assert.notEqual(other.packID, packID);
-    assert.notEqual(other.subName, definition.subName);
+    assert.equal(other.subName, definition.subName); // Same appearance, same item ID.
+    assert.notEqual(createTestPackFiles({...configuration, interior:"Gray"}, texture, icon).subName, definition.subName);
     // Optionally leave a unit-test JAR for JVM/ZIP-tool verification.
     if (process.argv[2]) fs.writeFileSync(process.argv[2], bytes);
     console.log('PASS: JAR paths, ZIP central directory and CRCs, original PNG bytes, Java 8 loader, unique IDs and validation');

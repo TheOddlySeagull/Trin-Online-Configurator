@@ -140,11 +140,17 @@ Test in a disposable Minecraft 1.12.2 instance with Forge, Immersive Vehicles
 mods folder on both server and client if testing multiplayer. In creative mode,
 look under the Trin Civil Pack for the Heavorum named after your configuration.
 Confirm the item icon, placement, exterior texture, and that original skins
-still work. Re-exporting the same saved configuration uses the same pack and
-skin identity; replace its old JAR rather than installing both.
+still work. Re-exporting the same saved configuration retains the pack identity; replace
+its old JAR rather than installing both. The item identity follows the selected
+finishes, so changing them changes the registered item ID.
 
 The exported skin reuses the factory vehicle and references the original
-pack's assets, with unique names derived from the configuration UUID. Mechanical
+pack's assets. Only the Forge pack ID uses the configuration UUID. The skin ID
+uses the ordered exterior finish names joined by `and`, followed by `_` and the
+full interior name, e.g. `_glacierwhiteandruby_black` or `_pumpkin_gray`.
+Names are lowercase without punctuation/spaces; custom hex colors use `hexrrggbb`
+and custom wraps use their saved library name. Two exports (or existing skins)
+with the same model and finish IDs can conflict; install only one of them. Mechanical
 parts are unchanged. Gray seat tone and the factory Glacier White/Gray crafting
 recipe are placeholders; the actual saved 512×512 texture is preserved.
 The current prototype requires WebGL for its inventory icon and does not
