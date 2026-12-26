@@ -213,3 +213,19 @@ unzip -t /tmp/trin-export-test.jar
 node scripts/test-configuration-editing.cjs
 node scripts/test-vehicle-identity.cjs
 ```
+
+
+### Experimental conditional default engine (test branch only)
+
+This proof of concept requires the separately built Civil Pack V3/V4
+`test/conditional-engine-skins` branch. It adds a single conditional V6
+automatic default to the Urlon Sedan Substantial engine slot while preserving
+its normal I4 default. No other vehicle is changed. In My Garage, download a
+Urlon Sedan configuration as JSON, set its existing `engine` field to `"V6"`,
+reimport it (use a distinct paint combination to avoid item-ID collisions),
+then export its Minecraft JAR. The exported skin definition sets the
+`trin_garage_engine_v6` constant. Place a fresh copy of the vehicle in-game
+and check its engine. Also place a standard I4 Urlon as a control.
+Repainting an already spawned vehicle does not re-install its parts; saved
+vehicles retain their installed parts. This test deliberately does not add
+equipment controls or change crafting costs.

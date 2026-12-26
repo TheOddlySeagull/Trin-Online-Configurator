@@ -302,6 +302,13 @@ export function createGaragePackFiles(entries, id, customWraps = [], packName = 
             description: 'Trin Garage skin. Customized exterior and interior; factory mechanical parts.',
             extraMaterialLists: getCraftingMaterials(configuration, customWraps, metadata).lists,
         };
+        // Experimental contract with the Civil Pack test branch. A skin
+        // cannot add part slots; it can only enable a predeclared default.
+        if (key === 'iv_tcp_v3_civil:trin_urlon_sedan_n_substantial' &&
+            String(configuration.engine || '').toUpperCase() === 'V6') {
+            definition.constants = ['trin_garage_engine_v6'];
+            definition.description = 'Trin Garage skin. Experimental V6 automatic; requires the conditional-engine Civil Pack test branch.';
+        }
         const partTones = getInteriorPartTones(configuration, metadata);
         if (partTones.length) definition.partTones = partTones;
         groups.get(key).definitions.push(definition);

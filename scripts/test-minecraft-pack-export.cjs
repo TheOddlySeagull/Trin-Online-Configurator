@@ -267,6 +267,14 @@ function readZip(bytes) {
     assert.deepEqual(getCraftingMaterials({...configuration,paint_layers:['#F2FAFF']}).lists[0][0], 'mts:iv_tpp.paint_bucket_glacierwhite:0:1');
     assert.equal(getCraftingMaterials({...configuration,paint_layers:[customSource]}, [{texture:customSource,name:'My Special Wrap'}]).rolls[0].suffix,'custommyspecialwrap');
     assert.equal(getCraftingMaterials({...configuration,paint_layers:['Carbon Fiber']}).rolls.length,0);
+    const urlon = wholeCatalogue.find(e => e.configuration.minecraft.systemName === 'trin_urlon_sedan_n_substantial');
+    const urlonPath = assets + '/jsondefs/skins/trin_urlon_sedan_n_substantial.json';
+    const experimental = {...urlon,configuration:{...urlon.configuration,engine:'V6'}};
+    const experimentalFiles = new Map(createGaragePackFiles([experimental],id).files);
+    assert.deepEqual(JSON.parse(Buffer.from(experimentalFiles.get(urlonPath))).definitions[0].constants,['trin_garage_engine_v6']);
+    const factoryFiles = new Map(createGaragePackFiles([{...urlon,configuration:{...urlon.configuration,engine:'I4'}}],id).files);
+    assert.equal(JSON.parse(Buffer.from(factoryFiles.get(urlonPath))).definitions[0].constants,undefined);
+    assert.equal(JSON.parse(Buffer.from(new Map(createGaragePackFiles([{...entries[0],configuration:{...entries[0].configuration,engine:'V6'}}],id).files).get(assets + '/jsondefs/skins/trin_heavorum_crewcab_dually.json'))).definitions[0].constants,undefined);
     const fullGarage = buildGaragePack(wholeCatalogue,id);
     const fullArchive = readZip(Buffer.from(await fullGarage.blob.arrayBuffer()));
     assert.equal(fullArchive.size, 5 + 51 * 3);
