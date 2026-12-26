@@ -26,6 +26,44 @@ function packUUID(id) {
     return id.replace(/-/g, '').toLowerCase();
 }
 
+// Legacy display names whose existing Trin item IDs use shorter names.
+const finishAliases = {
+    'halloween pumpkin': 'pumpkin',
+    'halloween bloody scales': 'bloodyscales',
+};
+
+function normalizeSkinName(value) {
+    if (typeof value !== 'string') throw new Error('Missing finish or interior name.');
+    const normalized = value.normalize('NFKD').toLowerCase().replace(/[^a-z0-9]/g, '');
+    if (!normalized) throw new Error('Finish and interior names must contain letters or numbers.');
+    return normalized;
+}
+
+function finishName(finish, customWraps) {
+    if (typeof finish !== 'string') throw new Error('Missing exterior finish.');
+    if (/^#[0-9a-f]{6}$/i.test(finish)) return 'hex' + finish.slice(1).toLowerCase();
+    if (/^(data:image\/|https?:\/\/)/i.test(finish)) {
+        const wrap = customWraps.find(entry => entry.texture === finish);
+        if (!wrap?.name?.trim()) {
+            throw new Error('The saved custom wrap has no name. Add it to your wrap library before exporting.');
+        }
+        return normalizeSkinName(wrap.name);
+    }
+    const key = finish.trim().toLowerCase();
+    return Object.hasOwn(finishAliases, key) ? finishAliases[key] : normalizeSkinName(finish);
+}
+
+// The skin/item identifier follows the factory convention, independent of the
+// configuration UUID. Paint layers remain ordered, including repeated finishes.
+export function getSkinSubName(configuration, customWraps = []) {
+    if (!Array.isArray(configuration.paint_layers) || !configuration.paint_layers.length) {
+        throw new Error('The saved configuration has no exterior finish.');
+    }
+    const body = configuration.paint_layers.map(finish => finishName(finish, customWraps)).join('and');
+    const interior = normalizeSkinName(configuration.interior);
+    return '_' + body + '_' + interior;
+}
+
 export function createForgeLoader(packID) {
     if (!/^trin_garage_[a-f0-9]{32}$/.test(packID)) throw new Error('Invalid pack ID.');
     const bytes = Uint8Array.from(atob(loaderTemplate), char => char.charCodeAt(0));
@@ -62,13 +100,13 @@ function json(value) {
 
 // Paths mirror the Gramados Expansion Pack: skin JSON belongs to the new
 // pack, but the texture and icon use the original vehicle's resource namespace.
-export function createTestPackFiles(configuration, texture, icon) {
+export function createTestPackFiles(configuration, texture, icon, customWraps = []) {
     if (!isTestExportVehicle(configuration)) throw new Error('Test export is only available for the Heavorum Crew Cab Dually.');
     validatePNG(texture, TEST_VEHICLE.textureSize, 'Vehicle texture');
     validatePNG(icon, TEST_VEHICLE.iconSize, 'Inventory icon');
     const uuid = packUUID(configuration.id);
     const packID = 'trin_garage_' + uuid;
-    const subName = '_garage_' + uuid;
+    const subName = getSkinSubName(configuration, customWraps);
     const name = String(configuration.name || configuration.model || 'Custom Heavorum').trim().slice(0, 100) || 'Custom Heavorum';
     const target = { packID: TEST_VEHICLE.packID, systemName: TEST_VEHICLE.systemName };
     const resourceName = target.systemName + subName;
@@ -162,7 +200,7 @@ export function createJar(files) {
     return new Blob([...chunks, ...directory, end], {type: 'application/java-archive'});
 }
 
-export function buildTestPack(configuration, texture, icon) {
-    const {packID, files} = createTestPackFiles(configuration, texture, icon);
+export function buildTestPack(configuration, texture, icon, customWraps = []) {
+    const {packID, files} = createTestPackFiles(configuration, texture, icon, customWraps);
     return { filename: packID + '-1.0.0.jar', blob: createJar(files) };
 }

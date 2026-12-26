@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
 import { resolveAssetURL } from './asset_path.js';
 import { composeInventoryIcon } from './inventory_icon.js';
+import { loadCustomWraps } from './custom_wraps.js';
 import { buildTestPack, isTestExportVehicle, TEST_VEHICLE } from './minecraft_pack_export.js';
 
 export { isTestExportVehicle };
@@ -118,7 +119,7 @@ export async function downloadTestMinecraftPack(configuration, model) {
     const texture = new Uint8Array(await response.arrayBuffer());
     const textureBlob = new Blob([texture], {type: 'image/png'});
     const icon = await renderInventoryIcon(model, textureBlob);
-    const {filename, blob} = buildTestPack(configuration, texture, icon);
+    const {filename, blob} = buildTestPack(configuration, texture, icon, loadCustomWraps());
 
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
