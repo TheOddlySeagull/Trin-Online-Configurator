@@ -109,7 +109,13 @@ async function start(){
     const renderer=new THREE.WebGLRenderer({antialias:true});
     renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));viewport.append(renderer.domElement);
     const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;
-    const model=await new OBJLoader().loadAsync(source+'objmodels/vehicles/bike.obj');
+    // IVV's "front" contains a stray OBJ line element. OBJLoader treats
+    // mixed face/line objects as line geometry, so ignore loose edges.
+    const obj=await new THREE.FileLoader().loadAsync(source+'objmodels/vehicles/bike.obj');
+    const model=new OBJLoader().parse(obj.replace(/^\s*l[ \t]+[^\r\n]*$/gm,''));
+    // Keep the normal front assembly, not its alternate variant.
+    const alternateFront=model.getObjectByName('front.001');
+    if(alternateFront)alternateFront.removeFromParent();
     const material=new THREE.MeshBasicMaterial({map:texture,side:THREE.DoubleSide,alphaTest:.1});
     model.traverse(o=>{if(o.isMesh)o.material=material;});
     scene.add(model);
