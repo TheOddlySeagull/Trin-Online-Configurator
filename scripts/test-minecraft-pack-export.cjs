@@ -188,7 +188,15 @@ function readZip(bytes) {
     assert.deepEqual(getInteriorPartTones(interior('trin_footpather_specialsix','White')), ['_white','_midend_r2_g','_lowend_w']);
     assert.deepEqual(getInteriorPartTones(interior('trin_footpather_specialsix','Gray & Blue')), ['_grayblue','_midend_r2_g','_lowend_g']);
     assert.deepEqual(getInteriorPartTones(interior('trin_rodeo_pickup_comfort','Red')), ['_red']);
-    assert.deepEqual(getInteriorPartTones(interior('trin_econobox_sedan_c_comfort','Red')), []);
+    for (const variant of ['sedan','hatchback','cabrio']) {
+        const systemName = 'trin_econobox_' + variant + '_c_comfort';
+        assert.deepEqual(getInteriorPartTones(interior(systemName,'Red')), ['_red']);
+        assert.deepEqual(getInteriorPartTones(interior(systemName,'Black')), ['_black']);
+        const econobox = {...configuration, minecraft:{packID:'iv_tcp_v3_civil',systemName}, interior:'Black'};
+        const files = new Map(createTestPackFiles(econobox,texture,icon).files);
+        const skin = JSON.parse(Buffer.from(files.get(assets + '/jsondefs/skins/' + systemName + '.json')));
+        assert.deepEqual(skin.definitions[0].partTones, ['_black']);
+    }
     assert.deepEqual(getInteriorPartTones(interior('trin_transortus','Gray & Blue','iv_tcp_v3_utility')), ['_grayblue','_3']);
     assert.deepEqual(getInteriorPartTones(interior('trin_transortus_crystal','White','iv_tcp_v3_utility')), ['_white','_7']);
     assert.deepEqual(getInteriorPartTones(interior('trin_transortus_crystal','Brown','iv_tcp_v3_utility')), ['_brown','_8']);

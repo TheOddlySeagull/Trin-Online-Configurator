@@ -484,14 +484,18 @@ export const vehicleExportMetadata = {
             512,
             512
         ],
-        "partTones": [],
+        "partTones": [
+            "_gray"
+        ],
         "extraMaterialLists": [
             [
                 "mts:iv_tpp.paint_bucket_pureblack:0:1",
                 "mts:iv_tpp.upholstery_pile_gray:0:3"
             ]
         ],
-        "interiorToneSlots": {}
+        "interiorToneSlots": {
+            "1": "seat"
+        }
     },
     "iv_tcp_v3_civil:trin_econobox_sedan_c_comfort": {
         "modelName": "trin_econobox_sedan_c_comfort",
@@ -499,14 +503,18 @@ export const vehicleExportMetadata = {
             512,
             512
         ],
-        "partTones": [],
+        "partTones": [
+            "_gray"
+        ],
         "extraMaterialLists": [
             [
                 "mts:iv_tpp.paint_bucket_pureblack:0:1",
                 "mts:iv_tpp.upholstery_pile_gray:0:3"
             ]
         ],
-        "interiorToneSlots": {}
+        "interiorToneSlots": {
+            "1": "seat"
+        }
     },
     "iv_tcp_v3_civil:trin_econobox_hatchback_c_comfort": {
         "modelName": "trin_econobox_hatchback_c_comfort",
@@ -514,14 +522,18 @@ export const vehicleExportMetadata = {
             512,
             512
         ],
-        "partTones": [],
+        "partTones": [
+            "_gray"
+        ],
         "extraMaterialLists": [
             [
                 "mts:iv_tpp.paint_bucket_pureblack:0:1",
                 "mts:iv_tpp.upholstery_pile_gray:0:3"
             ]
         ],
-        "interiorToneSlots": {}
+        "interiorToneSlots": {
+            "1": "seat"
+        }
     },
     "iv_tcp_v3_civil:trin_econobox_van_paneled_comfort": {
         "modelName": "trin_econobox_van_paneled_comfort",
