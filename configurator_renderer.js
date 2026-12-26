@@ -19,29 +19,33 @@ export var camera_rotation = {
   z: 0
 };
 
+// Camera state belongs to a particular preview, not to the entire garage.
+const renderViews = new WeakMap();
+
+// A bounding sphere stays within the frame at any orbit angle.
+export function getFitDistance(radius, fov, aspect) {
+  const vertical = fov * Math.PI / 360;
+  const horizontal = Math.atan(Math.tan(vertical) * aspect);
+  return Math.max(radius, 0.01) * 1.12 / Math.sin(Math.min(vertical, horizontal));
+}
+
 // Function to create the render panel
-export function createRenderPanel(model, obj_texture = model.obj_texture) {
+export function createRenderPanel(model, obj_texture = model.obj_texture, previousPanel = null) {
+  const previous = renderViews.get(previousPanel)?.();
+  const savedView = previous?.modelURL === resolveAssetURL(model.obj) ? previous : null;
   const renderPanel = document.createElement("div");
   renderPanel.classList.add("configurator-central-model-render-panel");
   // Add renderer id
   renderPanel.id = "configurator-central-model-render-panel";
 
-  // Set the desired width and height
-  const panelWidth = innerWidth
-  const panelHeight = innerHeight
-
-  // Make it fill the maximum space
-  renderPanel.style.width = panelWidth + "px";
-  renderPanel.style.height = panelHeight + "px";
+  // The actual panel dimensions are measured after attachment.
 
   // Create the scene
   const scene = new THREE.Scene();
 
   // Create the camera
-  const camera = new THREE.PerspectiveCamera(50, panelWidth / panelHeight, 0.1, 1000);
-  camera.position.x = camera_position.x;
-  camera.position.y = camera_position.y;
-  camera.position.z = camera_position.z;
+  const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 1000);
+  camera.position.set(6, 4, 7);
 
   // Set the scene origin
   scene.position.z = -2;
@@ -63,7 +67,6 @@ export function createRenderPanel(model, obj_texture = model.obj_texture) {
     renderPanel.append(message, preview);
     return renderPanel;
   }
-  renderer.setSize(panelWidth, panelHeight); // Set renderer size to match the panel size
   // Add the renderer to the div
   renderPanel.appendChild(renderer.domElement);
 
@@ -85,6 +88,12 @@ export function createRenderPanel(model, obj_texture = model.obj_texture) {
         console.error('Error applying texture to model:', obj_texture, e);
       }
       scene.add(object);
+      scene.updateMatrixWorld(true);
+      const bounds = new THREE.Box3().setFromObject(object);
+      if (!bounds.isEmpty()) {
+        sphere = bounds.getBoundingSphere(new THREE.Sphere());
+        frameVehicle();
+      }
     },
     undefined,
     (err) => {
@@ -107,6 +116,40 @@ export function createRenderPanel(model, obj_texture = model.obj_texture) {
   controls.dampingFactor = 0.05; // Same orbit inertia as the bicycle preview
   controls.enableZoom = true;
 
+  let sphere = null;
+  let fitDistance = 0;
+  let lastWidth = 0, lastHeight = 0;
+
+  // Carry the current view across paint/interior updates, including panning.
+  renderViews.set(renderPanel, () => fitDistance ? {
+    modelURL, fitDistance,
+    position: camera.position.clone(),
+    target: controls.target.clone()
+  } : savedView);
+
+  function frameVehicle() {
+    if (!sphere || !lastWidth || !lastHeight) return;
+    const distance = getFitDistance(sphere.radius, camera.fov, camera.aspect);
+    if (!fitDistance) {
+      if (savedView) {
+        controls.target.copy(savedView.target);
+        camera.position.copy(savedView.position).sub(savedView.target)
+          .multiplyScalar(distance / savedView.fitDistance).add(controls.target);
+      } else {
+        controls.target.copy(sphere.center);
+        camera.position.set(6, 4, 7).normalize().multiplyScalar(distance).add(controls.target);
+      }
+    } else {
+      // Preserve the user's zoom relative to the fit when the panel resizes.
+      camera.position.sub(controls.target).multiplyScalar(distance / fitDistance).add(controls.target);
+    }
+    fitDistance = distance;
+    camera.near = Math.min(0.1, Math.max(0.001, sphere.radius / 1000));
+    camera.far = Math.max(1000, distance * 10);
+    camera.updateProjectionMatrix();
+    controls.update();
+  }
+
   // Listen for camera changes
   controls.addEventListener('change', () => {
     // Update camera_position and camera_rotation
@@ -127,11 +170,16 @@ export function createRenderPanel(model, obj_texture = model.obj_texture) {
     // Get the current width and height of the div container
     const width = renderPanel.clientWidth;
     const height = renderPanel.clientHeight;
-    renderer.setSize(width, height);
+    if (!width || !height || (width === lastWidth && height === lastHeight)) return;
+    lastWidth = width;
+    lastHeight = height;
+    renderer.setSize(width, height, false);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
+    frameVehicle();
   }
-  window.addEventListener('resize', resize);
+  const resizeObserver = new ResizeObserver(resize);
+  resizeObserver.observe(renderPanel);
 
   // Paint changes replace the panel; release its resources instead of
   // leaving previous renderers and animation loops running in the background.
@@ -154,12 +202,13 @@ export function createRenderPanel(model, obj_texture = model.obj_texture) {
   function animate() {
     if (!renderPanel.isConnected) {
       disposed = true;
-      window.removeEventListener('resize', resize);
+      resizeObserver.disconnect();
       controls.dispose();
       disposeModel(scene);
       renderer.dispose();
       return;
     }
+    if (!lastWidth || !lastHeight) resize(); // Measure after attachment.
     controls.update();
     renderer.render(scene, camera);
     requestAnimationFrame(animate);

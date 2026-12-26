@@ -300,7 +300,7 @@ export async function generateConfiguredMonochrome(model, selectedPaintColorPane
   current_configured_model.paint_price = [texture_or_paint[2]];
 
   // Replace the old renderer with a new one generated from the new createRenderPanel()
-  renderer.replaceWith(createRenderPanel(model, new_texture_URL));
+  renderer.replaceWith(createRenderPanel(model, new_texture_URL, renderer));
 }
 
 export async function generateConfiguredPolychrome(model, selectedPaintColorPanel) {
@@ -426,7 +426,7 @@ export async function generateConfiguredPolychrome(model, selectedPaintColorPane
   current_configured_model.paint_price = textures_or_paints_prices;
 
   // Replace the old renderer with a new one generated from the new createRenderPanel()
-  renderer.replaceWith(createRenderPanel(model, new_texture_URL));
+  renderer.replaceWith(createRenderPanel(model, new_texture_URL, renderer));
 }
 
 
@@ -631,5 +631,5 @@ async function generateModelTexture() {
   // Get the div with configurator-central-model-render-panel id
   const renderer = document.getElementById("configurator-central-model-render-panel");
   // Replace the old renderer with a new one generated from the new createRenderPanel()
-  renderer.replaceWith(createRenderPanel(TrinModel, new_texture_URL));
+  renderer.replaceWith(createRenderPanel(TrinModel, new_texture_URL, renderer));
 }
