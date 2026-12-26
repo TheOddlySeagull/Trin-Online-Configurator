@@ -3,7 +3,7 @@
 export function selectGarageVehicles(configurations, isSupported = () => true) {
     return new Promise(resolve => {
         const dialog = document.createElement('dialog');
-        dialog.className = 'garage-export-dialog';
+        dialog.className = 'trin-dialog garage-export-dialog';
         dialog.setAttribute('aria-labelledby', 'garage-export-title');
 
         const title = document.createElement('h2');
@@ -56,14 +56,14 @@ export function selectGarageVehicles(configurations, isSupported = () => true) {
         }
 
         const actions = document.createElement('div');
-        actions.className = 'garage-export-dialog-actions';
+        actions.className = 'trin-dialog-actions garage-export-dialog-actions';
         const cancel = document.createElement('button');
         cancel.type = 'button';
-        cancel.className = 'saved-configuration-card-button';
+        cancel.className = 'sub-button';
         cancel.textContent = 'Cancel';
         const confirm = document.createElement('button');
         confirm.type = 'button';
-        confirm.className = 'saved-configuration-card-button garage-export-confirm';
+        confirm.className = 'main-button garage-export-confirm';
         actions.append(cancel, confirm);
 
         function updateSelection() {

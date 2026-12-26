@@ -49,11 +49,15 @@ class Element {
         const result = selectGarageVehicles(entries, item => item.supported);
         const dialog = document.body.children.at(-1);
         assert.ok(dialog.open);
+        assert.ok(dialog.className.split(' ').includes('trin-dialog'));
         const [title, toolbar, list, actions] = dialog.children;
         assert.equal(title.textContent, 'Export to Trin Pack');
         const [allLabel, count] = toolbar.children;
         const [selectAll] = allLabel.children;
         const [cancel, confirm] = actions.children;
+        assert.ok(actions.className.split(' ').includes('trin-dialog-actions'));
+        assert.equal(cancel.className, 'sub-button');
+        assert.ok(confirm.className.split(' ').includes('main-button'));
         const rows = list.children.filter(row => row.tagName === 'label');
         return {result, dialog, list, rows, selectAll, count, cancel, confirm};
     }
