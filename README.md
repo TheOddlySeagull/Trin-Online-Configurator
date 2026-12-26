@@ -161,8 +161,10 @@ Footpather dashboard slots use existing registered panel tones (Gray fallback
 for unavailable Black/Gray & Blue panels and the Special Six's missing White
 main console). Transortus driver seats use upholstery tones; passenger seats
 use matching numbered patterns when available, otherwise retain the factory
-pattern. Trumon light tone indices remain unchanged. The three Econobox
-variants without seat tone slots are left untouched. Factory upholstery
+pattern. Trumon light tone indices remain unchanged. Econobox Hatchback, Sedan
+and Cabriolet require the Civil Pack seat-tone fix (branch
+`fix/econobox-seat-tones`); earlier Civil Pack builds ignore their exported
+seat tone because the base slots have no toneIndex. Factory upholstery
 quantities remain unchanged except Bultizorg's existing White/Red quantity of
 five is retained; the three TXS definitions without upholstery costs remain
 without one. Mechanical equipment remains future work. The registered item name follows
