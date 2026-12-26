@@ -147,10 +147,22 @@ Civil Pack V3/V4 and Trin Part Pack. Put the JAR in the mods folder on both
 client and server if testing multiplayer. In creative mode the skins appear
 in the original vehicle pack tabs.
 
-The export uses each target definition's original model, factory part tones
-and a valid factory recipe as placeholders, documented in
-`minecraft_vehicle_export_data.js`. Accurate customized recipes and tones
-and mechanical equipment remain future work. The registered item name follows
+The export uses each target definition's original model and its actual
+one-based interior tone slots, documented in `minecraft_vehicle_export_data.js`.
+All seven upholstery colors update compatible seat tones and the upholstery kit
+in the recipe. Current TPP main still uses `_beige` for Tan seats/vents; the
+upholstery kit is `_tan`. Switch the central `TAN_SEAT_TONE` mapping to `_tan`
+after the alias release. Gray & Blue uses `_grayblue`.
+
+Footpather dashboard slots use existing registered panel tones (Gray fallback
+for unavailable Black/Gray & Blue panels and the Special Six's missing White
+main console). Transortus driver seats use upholstery tones; passenger seats
+use matching numbered patterns when available, otherwise retain the factory
+pattern. Trumon light tone indices remain unchanged. The three Econobox
+variants without seat tone slots are left untouched. Factory upholstery
+quantities remain unchanged except Bultizorg's existing White/Red quantity of
+five is retained; the three TXS definitions without upholstery costs remain
+without one. Exterior recipes and mechanical equipment remain future work. The registered item name follows
 the ordered exterior finishes joined by `and` and the full interior name,
 e.g. `_glacierwhiteandruby_black` or `_pumpkin_gray`; the UUID identifies
 the Forge package only. The original single-vehicle Heavorum export was
