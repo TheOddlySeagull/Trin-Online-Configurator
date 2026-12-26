@@ -162,11 +162,36 @@ pattern. Trumon light tone indices remain unchanged. The three Econobox
 variants without seat tone slots are left untouched. Factory upholstery
 quantities remain unchanged except Bultizorg's existing White/Red quantity of
 five is retained; the three TXS definitions without upholstery costs remain
-without one. Exterior recipes and mechanical equipment remain future work. The registered item name follows
+without one. Mechanical equipment remains future work. The registered item name follows
 the ordered exterior finishes joined by `and` and the full interior name,
 e.g. `_glacierwhiteandruby_black` or `_pumpkin_gray`; the UUID identifies
 the Forge package only. The original single-vehicle Heavorum export was
 tested in-game; the multi-vehicle garage export still needs in-game validation.
+
+### Exterior crafting and wrap rolls
+
+The exported recipe uses one paint bucket per distinct factory paint (Citrus
+uses the registered `citruslime` bucket), one matching wood panel pile per
+distinct wooden finish (two on the Heavorum), one stone slab per distinct
+stone finish, or one roll per distinct wrap. Interior accents add a separate
+matching material; Carbon Fiber uses the registered carbon fiber panels.
+Custom hexadecimal paints use the closest factory bucket by RGB distance but
+retain the exact saved color in the vehicle texture. Stone finishes require
+the Trin Decor Pack with its `iv_tdp_misc` stone slabs installed.
+
+`minecraft_material_export_data.js` lists the verified registered rolls
+(including Silver Edition's existing iron roll). When a new roll releases
+in TPP, add it to that registry: there is deliberately no dynamic detection
+of the Minecraft client's installed items. Other factory and named custom
+wraps produce extra skin definitions for `iv_tpp:wrap_roll`, using the actual
+TPP model and a coal/gold-derived material mask for its texture and item icon.
+Only rolls used by included vehicles are generated, once per roll ID for the
+entire package. The roll keeps TPP's base iron/paper recipe plus one extra
+paper by default; Pumpkin and Bloody Scales reuse their Gramados Expansion
+ingredients, Spongebob uses sponge. These default prices are provisional.
+Installing another pack that supplies the same supplemental roll ID may
+cause a duplicate; remove that roll from the generated pack or update the
+registry and export again. In-game verification is still needed.
 
 The empty Java loader source is in `scripts/forge1122/ForgePackLoader.java`.
 The browser embeds its Java 8 class bytes and substitutes the fixed-length

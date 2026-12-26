@@ -1,5 +1,6 @@
 // Browser-side Minecraft Forge 1.12.2 / Immersive Vehicles skin pack exporter.
 import { vehicleExportMetadata } from './minecraft_vehicle_export_data.js';
+import { paintBuckets, woodPanels, stoneSlabs, registeredWrapRolls, factoryWrapNames } from './minecraft_material_export_data.js';
 
 export const ICON_SIZE = 128;
 
@@ -132,6 +133,75 @@ export function getInteriorMaterialLists(configuration, metadata = getExportMeta
     }));
 }
 
+// Paint and solid materials are regular registered items. Missing wraps are
+// skins of the original TPP roll, never independent decor definitions.
+const tppMaterial = (item, amount = 1) => 'mts:iv_tpp.' + item + ':0:' + amount;
+const wrapIngredients = {
+    pumpkin: ['minecraft:pumpkin:0:1', 'minecraft:dye:0:1', 'minecraft:vine:0:1'],
+    bloodyscales: ['minecraft:redstone:0:1', 'minecraft:leather:0:1'],
+    spongebob: ['minecraft:sponge:0:6'],
+};
+
+function nearestPaint(hex) {
+    const rgb = value => [1,3,5].map(i => parseInt(value.slice(i,i+2),16));
+    const target = rgb(hex);
+    const distance = value => rgb(value.hex).reduce((sum, channel, i) => sum + (channel-target[i])**2, 0);
+    return Object.values(paintBuckets).reduce((best, value) => distance(value) < distance(best) ? value : best).id;
+}
+
+function resolveMaterial(finish, customWraps) {
+    if (Object.hasOwn(paintBuckets, finish)) return {item: tppMaterial('paint_bucket_' + paintBuckets[finish].id)};
+    if (/^#[0-9a-f]{6}$/i.test(finish)) return {item: tppMaterial('paint_bucket_' + nearestPaint(finish))};
+    if (Object.hasOwn(woodPanels, finish)) return {item: tppMaterial('wood_panel_pile_' + woodPanels[finish]), type: 'wood'};
+    if (Object.hasOwn(stoneSlabs, finish)) return {item: 'mts:iv_tdp_misc.crafting_stone_slab_' + stoneSlabs[finish] + ':0:1'};
+    if (finish === 'Carbon Fiber') return {item: tppMaterial('carbon_fiber_pile')};
+    if (Object.hasOwn(registeredWrapRolls, finish)) return {item: tppMaterial('wrap_roll_' + registeredWrapRolls[finish])};
+    const custom = /^(data:image\/|https?:\/\/)/i.test(finish);
+    if (!custom && !factoryWrapNames.includes(finish)) throw new Error('Unsupported finish for crafting: ' + finish);
+    const suffix = (custom ? 'custom' : '') + finishName(finish, customWraps);
+    const name = custom ? customWraps.find(wrap => wrap.texture === finish).name : finish;
+    return {
+        item: tppMaterial('wrap_roll_' + suffix),
+        roll: {suffix, name, finish, extraMaterialLists: [wrapIngredients[suffix] || ['minecraft:paper:0:1']]},
+    };
+}
+
+export function getCraftingMaterials(configuration, customWraps = [], metadata = getExportMetadata(configuration)) {
+    if (!metadata) throw new Error('Vehicle not supported for Minecraft export.');
+    const materials = new Map(), rolls = new Map();
+    function add(finish, accent = false) {
+        const {item, roll, type} = resolveMaterial(finish, customWraps);
+        const key = item.slice(0, item.lastIndexOf(':'));
+        const quantity = type === 'wood' && !accent && configuration.minecraft.systemName.startsWith('trin_heavorum') ? 2 : 1;
+        // A shared exterior finish only needs one set of materials; an interior
+        // accent is a separate application and adds one additional panel/roll.
+        materials.set(key, accent ? (materials.get(key) || 0) + quantity : Math.max(materials.get(key) || 0, quantity));
+        if (roll) {
+            if (rolls.has(roll.suffix) && rolls.get(roll.suffix).finish !== roll.finish) throw new Error('Conflicting wrap names: ' + roll.name);
+            rolls.set(roll.suffix, roll);
+        }
+    }
+    for (const finish of configuration.paint_layers || []) add(finish);
+    if (configuration.has_interior_accent && configuration.interior_accent) add(configuration.interior_accent, true);
+    const exterior = [...materials].map(([key, amount]) => key + ':' + amount);
+    // Replace the reference vehicle's paint, not its upholstery quantity.
+    const lists = getInteriorMaterialLists(configuration, metadata).map(list => [
+        ...exterior, ...list.filter(item => item.includes('.upholstery_pile_')),
+    ]);
+    return {lists, rolls: [...rolls.values()]};
+}
+
+export function collectMissingWrapRolls(configurations, customWraps = []) {
+    const rolls = new Map();
+    for (const configuration of configurations) {
+        for (const roll of getCraftingMaterials(configuration, customWraps).rolls) {
+            if (rolls.has(roll.suffix) && rolls.get(roll.suffix).finish !== roll.finish) throw new Error('Conflicting wrap names: ' + roll.name);
+            rolls.set(roll.suffix, roll);
+        }
+    }
+    return [...rolls.values()];
+}
+
 export function createForgeLoader(packID) {
     if (!/^trin_garage_[a-f0-9]{32}$/.test(packID)) throw new Error('Invalid pack ID.');
     const bytes = Uint8Array.from(atob(loaderTemplate), char => char.charCodeAt(0));
@@ -184,6 +254,7 @@ export function planGarageExport(configurations, customWraps = []) {
             if (!configuration.texture_url) throw new Error('No saved texture.');
             const subName = getSkinSubName(configuration, customWraps);
             getInteriorFinish(configuration.interior);
+            getCraftingMaterials(configuration, customWraps);
             const {packID, systemName} = configuration.minecraft;
             const itemID = packID + ':' + systemName + subName;
             if (seen.has(itemID)) throw new Error('Duplicate Minecraft item ID: ' + itemID);
@@ -198,7 +269,7 @@ export function planGarageExport(configurations, customWraps = []) {
 
 // Paths mirror the Gramados Expansion Pack: skin JSON belongs to the new
 // pack, but the texture and icon use the original vehicle's resource namespace.
-export function createGaragePackFiles(entries, id, customWraps = [], packName = 'My Garage') {
+export function createGaragePackFiles(entries, id, customWraps = [], packName = 'My Garage', wrapAssets = new Map()) {
     if (!entries.length) throw new Error('No vehicles to export.');
     const packID = 'trin_garage_' + packUUID(id);
     const packAssets = 'assets/' + packID;
@@ -227,14 +298,32 @@ export function createGaragePackFiles(entries, id, customWraps = [], packName = 
             subName,
             modelName: metadata.modelName,
             name: vehicleName + ' - ' + name,
-            description: 'Trin Garage skin. Customized interior; factory exterior recipe and parts.',
-            extraMaterialLists: getInteriorMaterialLists(configuration, metadata),
+            description: 'Trin Garage skin. Customized exterior and interior; factory mechanical parts.',
+            extraMaterialLists: getCraftingMaterials(configuration, customWraps, metadata).lists,
         };
         const partTones = getInteriorPartTones(configuration, metadata);
         if (partTones.length) definition.partTones = partTones;
         groups.get(key).definitions.push(definition);
         resources.set(texturePath, texture);
         resources.set(iconPath, icon);
+    }
+
+    const rolls = collectMissingWrapRolls(entries.map(entry => entry.configuration), customWraps);
+    if (rolls.length) {
+        const target = {packID: 'iv_tpp', systemName: 'wrap_roll'};
+        const definitions = [];
+        for (const roll of rolls) {
+            const asset = wrapAssets.get(roll.suffix);
+            if (!asset) throw new Error('Missing generated wrap-roll images: ' + roll.name);
+            validatePNG(asset.texture, [128,128], 'Wrap roll texture');
+            validatePNG(asset.icon, [64,64], 'Wrap roll icon');
+            const subName = '_' + roll.suffix;
+            definitions.push({subName, modelName: 'wrap_roll', name: 'Car Wrap Roll - ' + roll.name, extraMaterialLists: roll.extraMaterialLists});
+            resources.set('assets/iv_tpp/textures/decors/wrap_roll' + subName + '.png', asset.texture);
+            resources.set('assets/iv_tpp/textures/items/decors/wrap_roll' + subName + '.png', asset.icon);
+        }
+        groups.set('iv_tpp:wrap_roll', {general: {...target}, skin: {...target}, definitions});
+        dependencies.add('iv_tpp');
     }
 
     const files = [
@@ -259,9 +348,9 @@ export function createGaragePackFiles(entries, id, customWraps = [], packName = 
     return {packID, files};
 }
 
-export function createTestPackFiles(configuration, texture, icon, customWraps = []) {
+export function createTestPackFiles(configuration, texture, icon, customWraps = [], wrapAssets = new Map()) {
     const {packID, files} = createGaragePackFiles([{configuration, texture, icon}], configuration.id, customWraps,
-        configuration.name || configuration.model || 'Trin Garage');
+        configuration.name || configuration.model || 'Trin Garage', wrapAssets);
     return {packID, subName: getSkinSubName(configuration, customWraps), files};
 }
 
@@ -328,12 +417,12 @@ export function createJar(files) {
     return new Blob([...chunks, ...directory, end], {type: 'application/java-archive'});
 }
 
-export function buildTestPack(configuration, texture, icon, customWraps = []) {
-    const {packID, files} = createTestPackFiles(configuration, texture, icon, customWraps);
+export function buildTestPack(configuration, texture, icon, customWraps = [], wrapAssets = new Map()) {
+    const {packID, files} = createTestPackFiles(configuration, texture, icon, customWraps, wrapAssets);
     return { filename: packID + '-1.0.0.jar', blob: createJar(files) };
 }
 
-export function buildGaragePack(entries, id, customWraps = []) {
-    const {packID, files} = createGaragePackFiles(entries, id, customWraps);
+export function buildGaragePack(entries, id, customWraps = [], wrapAssets = new Map()) {
+    const {packID, files} = createGaragePackFiles(entries, id, customWraps, 'My Garage', wrapAssets);
     return { filename: 'My_Garage-' + packID + '-1.0.0.jar', blob: createJar(files) };
 }
