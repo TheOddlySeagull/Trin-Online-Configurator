@@ -1,3 +1,4 @@
+import { estimateWrapDyes } from './wrap_dye_palette.js';
 import * as THREE from 'three';
 import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
 import { resolveAssetURL } from './asset_path.js';
@@ -169,6 +170,19 @@ async function applyWrapToTemplate(pattern, templateName, bounds) {
     return new Uint8Array(await (await pngBlob(canvas)).arrayBuffer());
 }
 
+// Analyze the source, not the finished roll icon: its metal holder and
+// transparent atlas padding would skew the dye recipe toward gray/black.
+function analyzeWrapDyes(pattern) {
+    const scale = Math.min(1, 128 / Math.max(pattern.naturalWidth, pattern.naturalHeight));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(pattern.naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(pattern.naturalHeight * scale));
+    const ctx = canvas.getContext('2d', {willReadFrequently: true});
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(pattern, 0, 0, canvas.width, canvas.height);
+    return estimateWrapDyes(ctx.getImageData(0, 0, canvas.width, canvas.height).data);
+}
+
 async function prepareWrapAssets(configuration, customWraps, cache = new Map()) {
     for (const roll of collectMissingWrapRolls([configuration], customWraps)) {
         const previous = cache.get(roll.suffix);
@@ -183,7 +197,8 @@ async function prepareWrapAssets(configuration, customWraps, cache = new Map()) 
                 applyWrapToTemplate(pattern, 'wrap_roll_texture_template', [1,17,76,47]),
                 applyWrapToTemplate(pattern, 'wrap_roll_icon_template', [8,5,37,56]),
             ]);
-            cache.set(roll.suffix, {finish: roll.finish, texture, icon});
+            const dyes = roll.extraMaterialLists ? undefined : analyzeWrapDyes(pattern);
+            cache.set(roll.suffix, {finish: roll.finish, texture, icon, dyes});
         } catch (error) {
             throw new Error('Could not generate wrap roll for ' + roll.name + ': ' + error.message);
         }

@@ -1,4 +1,5 @@
 // Browser-side Minecraft Forge 1.12.2 / Immersive Vehicles skin pack exporter.
+import { formatWrapDyes } from './wrap_dye_palette.js';
 import { vehicleExportMetadata } from './minecraft_vehicle_export_data.js';
 import { paintBuckets, woodPanels, stoneSlabs, registeredWrapRolls, factoryWrapNames } from './minecraft_material_export_data.js';
 
@@ -162,7 +163,7 @@ function resolveMaterial(finish, customWraps) {
     const name = custom ? customWraps.find(wrap => wrap.texture === finish).name : finish;
     return {
         item: tppMaterial('wrap_roll_' + suffix),
-        roll: {suffix, name, finish, extraMaterialLists: [wrapIngredients[suffix] || ['minecraft:paper:0:1']]},
+        roll: {suffix, name, finish, extraMaterialLists: wrapIngredients[suffix] ? [wrapIngredients[suffix]] : null},
     };
 }
 
@@ -318,7 +319,7 @@ export function createGaragePackFiles(entries, id, customWraps = [], packName = 
             validatePNG(asset.texture, [128,128], 'Wrap roll texture');
             validatePNG(asset.icon, [64,64], 'Wrap roll icon');
             const subName = '_' + roll.suffix;
-            definitions.push({subName, modelName: 'wrap_roll', name: 'Car Wrap Roll - ' + roll.name, extraMaterialLists: roll.extraMaterialLists});
+            definitions.push({subName, modelName: 'wrap_roll', name: 'Car Wrap Roll - ' + roll.name, extraMaterialLists: roll.extraMaterialLists || [formatWrapDyes(asset.dyes)]});
             resources.set('assets/iv_tpp/textures/decors/wrap_roll' + subName + '.png', asset.texture);
             resources.set('assets/iv_tpp/textures/items/decors/wrap_roll' + subName + '.png', asset.icon);
         }
