@@ -186,9 +186,15 @@ of the Minecraft client's installed items. Other factory and named custom
 wraps produce extra skin definitions for `iv_tpp:wrap_roll`, using the actual
 TPP model and a coal/gold-derived material mask for its texture and item icon.
 Only rolls used by included vehicles are generated, once per roll ID for the
-entire package. The roll keeps TPP's base iron/paper recipe plus one extra
-paper by default; Pumpkin and Bloody Scales reuse their Gramados Expansion
-ingredients, Spongebob uses sponge. These default prices are provisional.
+entire package. The roll keeps TPP's base iron/paper recipe plus exactly
+three dye units estimated from the original wrap texture. The browser samples
+up to 128×128 pixels, matches each opaque or partially opaque pixel to the
+nearest Minecraft 1.12 dye in perceptual OKLab space, and apportions three
+units by relative color coverage. Repeated dyes are combined into one
+ingredient count; transparent pixels do not contribute. The generated item
+icon and model texture are not sampled. Pumpkin and Bloody Scales reuse their
+Gramados Expansion ingredients, Spongebob uses sponge. These estimates are
+provisional and can be overridden with specific recipes.
 Installing another pack that supplies the same supplemental roll ID may
 cause a duplicate; remove that roll from the generated pack or update the
 registry and export again. In-game verification is still needed.

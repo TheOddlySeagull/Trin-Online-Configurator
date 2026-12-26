@@ -79,8 +79,10 @@ function readZip(bytes) {
     const metadata = fs.readFileSync(path.join(__dirname, '../minecraft_vehicle_export_data.js'), 'utf8');
     const metadataURL = 'data:text/javascript;base64,' + Buffer.from(metadata).toString('base64');
     const materialURL = 'data:text/javascript;base64,' + Buffer.from(fs.readFileSync(path.join(__dirname, '../minecraft_material_export_data.js'))).toString('base64');
+    const dyeURL = 'data:text/javascript;base64,' + Buffer.from(fs.readFileSync(path.join(__dirname, '../wrap_dye_palette.js'))).toString('base64');
+    const {estimateWrapDyes, formatWrapDyes} = await import(dyeURL);
     const src = fs.readFileSync(path.join(__dirname, '../minecraft_pack_export.js'), 'utf8')
-        .replace('./minecraft_vehicle_export_data.js', metadataURL).replace('./minecraft_material_export_data.js', materialURL);
+        .replace('./minecraft_vehicle_export_data.js', metadataURL).replace('./minecraft_material_export_data.js', materialURL).replace('./wrap_dye_palette.js', dyeURL);
     const {buildTestPack, createTestPackFiles, isTestExportVehicle, getSkinSubName, createGaragePackFiles, buildGaragePack, planGarageExport, getExportMetadata, getInteriorPartTones, getInteriorMaterialLists, getCraftingMaterials, collectMissingWrapRolls} =
         await import('data:text/javascript;base64,' + Buffer.from(src).toString('base64'));
     const minecraft = {packID:'iv_tcp_v3_civil', systemName:'trin_heavorum_crewcab_dually'};
@@ -241,12 +243,25 @@ function readZip(bytes) {
     const wrapEntries = [wrapConfig,wrapConfig2,wrapConfig3].map(configuration => ({configuration, texture,icon}));
     const rolls = collectMissingWrapRolls(wrapEntries.map(e => e.configuration));
     assert.deepEqual(rolls.map(r => r.suffix), ['pumpkin','camoforest']);
-    const wrapAssets = new Map(rolls.map(r => [r.suffix, {texture:png(128,[80,90,100,255]), icon:png(64,[80,90,100,255])}]));
+    const wrapAssets = new Map(rolls.map(r => [r.suffix, {texture:png(128,[80,90,100,255]), icon:png(64,[80,90,100,255]), dyes:[0,2,2]}]));
     assert.throws(() => buildGaragePack(wrapEntries,id), /Missing generated wrap-roll images/);
     const archive = readZip(Buffer.from(await buildGaragePack(wrapEntries,id,[],wrapAssets).blob.arrayBuffer()));
     const rollSkin = JSON.parse(archive.get(assets + '/jsondefs/skins/wrap_roll.json'));
     assert.deepEqual(rollSkin.skin, {packID:'iv_tpp',systemName:'wrap_roll'});
     assert.deepEqual(rollSkin.definitions.map(d=>d.subName), ['_pumpkin','_camoforest']);
+    assert.deepEqual(rollSkin.definitions[0].extraMaterialLists, [['minecraft:pumpkin:0:1','minecraft:dye:0:1','minecraft:vine:0:1']]);
+    assert.deepEqual(rollSkin.definitions[1].extraMaterialLists, [['minecraft:dye:0:1','minecraft:dye:2:2']]);
+    const black = [29,29,33,255], white = [249,255,254,255], red = [176,46,38,255];
+    const green = [94,124,22,255], blue = [60,68,170,255];
+    assert.deepEqual(estimateWrapDyes([...red,...red,...blue]), [1,1,4]);
+    assert.deepEqual(estimateWrapDyes([...red,...green,...blue]), [1,2,4]);
+    assert.deepEqual(estimateWrapDyes([...black,...white,...white]), [0,15,15]);
+    assert.deepEqual(estimateWrapDyes([...red,...blue.slice(0,3),0]), [1,1,1]);
+    assert.deepEqual(estimateWrapDyes([0,0,0,0]), [15,15,15]);
+    assert.deepEqual(estimateWrapDyes([...red,...red]), [1,1,1]);
+    assert.deepEqual(formatWrapDyes([1,1,4]), ['minecraft:dye:1:2','minecraft:dye:4:1']);
+    assert.throws(() => formatWrapDyes([1,2]), /exactly three/);
+    assert.throws(() => formatWrapDyes([1,2,16]), /valid Minecraft dye/);
     assert.ok(archive.has('assets/iv_tpp/textures/decors/wrap_roll_pumpkin.png'));
     assert.ok(archive.has('assets/iv_tpp/textures/items/decors/wrap_roll_camoforest.png'));
     assert.deepEqual(getCraftingMaterials({...configuration,paint_layers:['#F2FAFF']}).lists[0][0], 'mts:iv_tpp.paint_bucket_glacierwhite:0:1');
