@@ -1,0 +1,130 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const {deflateSync} = require('node:zlib');
+const path = require('node:path');
+
+// Valid PNG fixtures, without relying on browser canvas or third-party modules.
+function crc32(data) {
+    let crc = ~0;
+    for (const byte of data) {
+        crc ^= byte;
+        for (let bit = 0; bit < 8; bit++) crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0);
+    }
+    return (~crc) >>> 0;
+}
+function chunk(type, data) {
+    const length = Buffer.alloc(4), checksum = Buffer.alloc(4);
+    length.writeUInt32BE(data.length);
+    const payload = Buffer.concat([Buffer.from(type), data]);
+    checksum.writeUInt32BE(crc32(payload));
+    return Buffer.concat([length, payload, checksum]);
+}
+function png(size, color) {
+    const header = Buffer.alloc(13);
+    header.writeUInt32BE(size, 0);
+    header.writeUInt32BE(size, 4);
+    header[8] = 8; header[9] = 6;
+    const pixels = Buffer.alloc(size * (size * 4 + 1));
+    for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) pixels.set(color, y * (size * 4 + 1) + 1 + x * 4);
+    }
+    return Buffer.concat([
+        Buffer.from([137,80,78,71,13,10,26,10]), chunk('IHDR', header),
+        chunk('IDAT', deflateSync(pixels)), chunk('IEND', Buffer.alloc(0)),
+    ]);
+}
+
+// Decode local ZIP entries and verify their CRCs, then check the corresponding
+// central-directory records independently from the exporter.
+function readZip(bytes) {
+    const result = new Map(), offsets = new Map();
+    const end = bytes.length - 22;
+    assert.equal(bytes.readUInt32LE(end), 0x06054b50);
+    const count = bytes.readUInt16LE(end + 10);
+    const centralStart = bytes.readUInt32LE(end + 16);
+    assert.equal(centralStart + bytes.readUInt32LE(end + 12), end);
+    let offset = 0;
+    while (offset < centralStart) {
+        assert.equal(bytes.readUInt32LE(offset), 0x04034b50);
+        assert.equal(bytes.readUInt16LE(offset + 8), 0); // Stored.
+        const length = bytes.readUInt32LE(offset + 18);
+        const nameLength = bytes.readUInt16LE(offset + 26);
+        const start = offset + 30 + nameLength + bytes.readUInt16LE(offset + 28);
+        const name = bytes.toString('utf8', offset + 30, offset + 30 + nameLength);
+        const data = bytes.subarray(start, start + length);
+        assert.equal(crc32(data), bytes.readUInt32LE(offset + 14));
+        assert.ok(!result.has(name));
+        result.set(name, data);
+        offsets.set(name, offset);
+        offset = start + length;
+    }
+    assert.equal(offset, centralStart);
+    assert.equal(result.size, count);
+    for (let i = 0; i < count; i++) {
+        assert.equal(bytes.readUInt32LE(offset), 0x02014b50);
+        const len = bytes.readUInt16LE(offset + 28);
+        const name = bytes.toString('utf8', offset + 46, offset + 46 + len);
+        const data = result.get(name);
+        assert.ok(data);
+        assert.equal(bytes.readUInt32LE(offset + 42), offsets.get(name));
+        assert.equal(bytes.readUInt32LE(offset + 16), crc32(data));
+        assert.equal(bytes.readUInt32LE(offset + 24), data.length);
+        offset += 46 + len + bytes.readUInt16LE(offset + 30) + bytes.readUInt16LE(offset + 32);
+    }
+    assert.equal(offset, end);
+    return result;
+}
+
+(async () => {
+    const src = fs.readFileSync(path.join(__dirname, '../minecraft_pack_export.js'), 'utf8');
+    const {buildTestPack, createTestPackFiles, isTestExportVehicle} =
+        await import('data:text/javascript;base64,' + Buffer.from(src).toString('base64'));
+    const minecraft = {packID:'iv_tcp_v3_civil', systemName:'trin_heavorum_crewcab_dually'};
+    const id = '12345678-1234-4234-8234-123456789abc';
+    const configuration = {id, minecraft, name:'Custom Heavorum 紫', model:'Heavorum Crew Cab Dually'};
+    const texture = png(512, [120,30,70,255]);
+    const icon = png(128, [40,50,60,255]);
+    const packID = 'trin_garage_' + id.replaceAll('-', '');
+    assert.ok(isTestExportVehicle(configuration));
+    assert.throws(() => buildTestPack({...configuration, id:'../../unsafe'}, texture, icon), /UUID/);
+    assert.throws(() => buildTestPack({...configuration, minecraft: null}, texture, icon), /Heavorum/);
+    assert.throws(() => buildTestPack(configuration, icon, icon), /512/);
+    assert.throws(() => buildTestPack(configuration, texture, Buffer.from('not PNG')), /PNG/);
+    const {filename, blob} = buildTestPack(configuration, texture, icon);
+    assert.equal(filename, packID + '-1.0.0.jar');
+    const bytes = Buffer.from(await blob.arrayBuffer());
+    const files = readZip(bytes);
+    assert.equal(files.size, 8);
+    const json = name => JSON.parse(files.get(name).toString());
+    const assets = 'assets/' + packID;
+    const pack = json(assets + '/packdefinition.json');
+    assert.equal(pack.packID, packID);
+    assert.deepEqual(pack.dependents, [minecraft.packID]);
+    assert.equal(json('mcmod.info')[0].modid, packID);
+    assert.equal(json('pack.mcmeta').pack.pack_format, 3);
+    const skin = json(assets + '/jsondefs/skins/' + minecraft.systemName + '.json');
+    assert.deepEqual(skin.skin, minecraft);
+    assert.deepEqual(skin.general, minecraft);
+    const definition = skin.definitions[0];
+    assert.match(definition.name, /Custom Heavorum 紫/);
+    assert.equal(definition.modelName, minecraft.systemName);
+    assert.equal(definition.extraMaterialLists.length, 1);
+    assert.deepEqual(definition.partTones, ['_gray']);
+    const prefix = 'assets/' + minecraft.packID + '/textures/';
+    const resource = 'vehicles/' + minecraft.systemName + definition.subName + '.png';
+    assert.deepEqual(files.get(prefix + resource), texture);
+    assert.deepEqual(files.get(prefix + 'items/' + resource), icon);
+    const loader = files.get(packID + '/ForgePackLoader.class');
+    assert.equal(loader.readUInt32BE(0), 0xcafebabe);
+    assert.equal(loader.readUInt16BE(6), 52); // Java 8.
+    assert.ok(loader.includes(Buffer.from(packID + '/ForgePackLoader')));
+    assert.ok(loader.includes(Buffer.from('Lnet/minecraftforge/fml/common/Mod;')));
+    assert.ok(!loader.includes(Buffer.from('trin_garage_' + '0'.repeat(32))));
+    assert.equal(createTestPackFiles(configuration, texture, icon).subName, definition.subName);
+    const other = createTestPackFiles({...configuration, id:'22345678-1234-4234-8234-123456789abc'}, texture, icon);
+    assert.notEqual(other.packID, packID);
+    assert.notEqual(other.subName, definition.subName);
+    // Optionally leave a unit-test JAR for JVM/ZIP-tool verification.
+    if (process.argv[2]) fs.writeFileSync(process.argv[2], bytes);
+    console.log('PASS: JAR paths, ZIP central directory and CRCs, original PNG bytes, Java 8 loader, unique IDs and validation');
+})().catch(error => { console.error(error); process.exitCode = 1; });

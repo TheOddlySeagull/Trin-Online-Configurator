@@ -1,3 +1,4 @@
+import { isTestExportVehicle, downloadTestMinecraftPack } from "./minecraft_pack_export_ui.js";
 import { loadCustomWraps } from "./custom_wraps.js";
 import { delete_saved_configuration, calculatePrice, save_new_configuration, get_saved_configurations } from "./comunicator.js";
 import { get_vehicle_model, get_vehicle_id, partMapping, get_texture, get_interior_texture_type } from "./data.js";
@@ -341,6 +342,28 @@ export function create_saved_configuration_card(configuration) {
     buttonLine.appendChild(removeButton);
     buttonLine.appendChild(shareButton);
     buttonLine.appendChild(exportButton);
+    // Temporary proof-of-concept button; keep other vehicle exports unchanged.
+    if (isTestExportVehicle(model)) {
+        const minecraftButton = document.createElement('button');
+        minecraftButton.classList.add('saved-configuration-card-button');
+        minecraftButton.textContent = 'Test Minecraft JAR (1.12.2)';
+        minecraftButton.addEventListener('click', async () => {
+            minecraftButton.disabled = true;
+            minecraftButton.textContent = 'Generating JAR…';
+            try {
+                await downloadTestMinecraftPack(configuration, model);
+                minecraftButton.textContent = 'Download test JAR again';
+            } catch (error) {
+                console.error('Minecraft export failed:', error);
+                alert('Could not export Minecraft JAR: ' + error.message);
+                minecraftButton.textContent = 'Retry Minecraft JAR export';
+            } finally {
+                minecraftButton.disabled = false;
+            }
+        });
+        buttonLine.appendChild(minecraftButton);
+    }
+
 
     //##########################################################################################################
 
