@@ -50,7 +50,7 @@ export function createRenderPanel(model, obj_texture = model.obj_texture) {
   // Create the renderer
   let renderer;
   try {
-    renderer = new THREE.WebGLRenderer();
+    renderer = new THREE.WebGLRenderer({ antialias: true });
   } catch (error) {
     console.error('3D preview unavailable:', error);
     const message = document.createElement('p');
@@ -68,11 +68,16 @@ export function createRenderPanel(model, obj_texture = model.obj_texture) {
   renderPanel.appendChild(renderer.domElement);
 
   // Load the 3D model
+  let disposed = false;
   const loader = new OBJLoader();
   const modelURL = resolveAssetURL(model.obj);
   loader.load(
     modelURL,
     (object) => {
+      if (disposed) {
+        disposeModel(object);
+        return;
+      }
       // Add the texture to the model
       try {
         addTextureToModel(object, obj_texture);
@@ -97,10 +102,9 @@ export function createRenderPanel(model, obj_texture = model.obj_texture) {
   scene.add(directionalLight);
 
   // Add controls for camera manipulation
-  // Add controls for camera manipulation
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
-  controls.dampingFactor = 0.25;
+  controls.dampingFactor = 0.05; // Same orbit inertia as the bicycle preview
   controls.enableZoom = true;
 
   // Listen for camera changes
@@ -119,32 +123,50 @@ export function createRenderPanel(model, obj_texture = model.obj_texture) {
   renderer.setClearColor(0x000000, 0.75);
 
   // Adjust the renderer when the window size changes
-  window.addEventListener('resize', function () {
+  function resize() {
     // Get the current width and height of the div container
     const width = renderPanel.clientWidth;
     const height = renderPanel.clientHeight;
     renderer.setSize(width, height);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
-  });
-
-  // Render the scene
-  function animate() {
-    requestAnimationFrame(animate);
-    controls.update(); // Update controls
-    renderer.render(scene, camera);
-  
-    // Update camera_position and camera_rotation
-    camera_position.x = camera.position.x;
-    camera_position.y = camera.position.y;
-    camera_position.z = camera.position.z;
-    camera_rotation.x = camera.rotation.x;
-    camera_rotation.y = camera.rotation.y;
-    camera_rotation.z = camera.rotation.z;
   }
-  
+  window.addEventListener('resize', resize);
 
-  animate();
+  // Paint changes replace the panel; release its resources instead of
+  // leaving previous renderers and animation loops running in the background.
+  function disposeModel(object) {
+    const geometries = new Set();
+    const materials = new Set();
+    const textures = new Set();
+    object.traverse(child => {
+      if (child.geometry) geometries.add(child.geometry);
+      for (const material of [].concat(child.material || [])) {
+        materials.add(material);
+        if (material.map) textures.add(material.map);
+      }
+    });
+    textures.forEach(texture => texture.dispose());
+    materials.forEach(material => material.dispose());
+    geometries.forEach(geometry => geometry.dispose());
+  }
+
+  function animate() {
+    if (!renderPanel.isConnected) {
+      disposed = true;
+      window.removeEventListener('resize', resize);
+      controls.dispose();
+      disposeModel(scene);
+      renderer.dispose();
+      return;
+    }
+    controls.update();
+    renderer.render(scene, camera);
+    requestAnimationFrame(animate);
+  }
+
+  // The caller attaches the panel before the next browser frame.
+  requestAnimationFrame(animate);
 
   return renderPanel;
 }
