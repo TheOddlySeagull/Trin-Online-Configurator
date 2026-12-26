@@ -3,8 +3,8 @@ import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
 import { resolveAssetURL } from './asset_path.js';
 import { composeInventoryIcon } from './inventory_icon.js';
 import { loadCustomWraps } from './custom_wraps.js';
-import { buildTestPack, buildGaragePack, isExportVehicle, planGarageExport, validateExportTexture, ICON_SIZE } from './minecraft_pack_export.js';
-import { get_vehicle_model } from './data.js';
+import { buildTestPack, buildGaragePack, isExportVehicle, planGarageExport, validateExportTexture, collectMissingWrapRolls, ICON_SIZE } from './minecraft_pack_export.js';
+import { get_vehicle_model, factoryWraps } from './data.js';
 
 export { isExportVehicle };
 
@@ -130,6 +130,67 @@ async function prepareVehicle(configuration, model, renderer = null) {
     return {configuration, texture, icon};
 }
 
+// The magenta pixels in these two templates are precisely the roll material
+// (the union of differing pixels in the original coal and gold TPP assets).
+// Metal holder, transparent background and silhouette remain untouched.
+async function loadImage(source) {
+    const image = new Image();
+    image.crossOrigin = 'anonymous';
+    image.src = source;
+    await image.decode();
+    return image;
+}
+
+async function applyWrapToTemplate(pattern, templateName, bounds) {
+    const template = await loadImage(new URL('./img/' + templateName + '.png', import.meta.url).href);
+    const canvas = document.createElement('canvas');
+    canvas.width = template.naturalWidth;
+    canvas.height = template.naturalHeight;
+    const ctx = canvas.getContext('2d', {willReadFrequently: true});
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(template, 0, 0);
+    const base = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    // Fit the pattern to the visible material region instead of downscaling
+    // it over the mostly empty 128x128 model atlas.
+    ctx.drawImage(pattern, ...bounds);
+    const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    for (let i = 0; i < base.data.length; i += 4) {
+        if (base.data[i] === 255 && base.data[i+1] === 0 && base.data[i+2] === 255 && base.data[i+3] === 255) {
+            // Decor UV and icon need opaque material; transparent uploads
+            // are composited onto white rather than leaving holes.
+            const alpha = pixels.data[i+3] / 255;
+            for (let channel = 0; channel < 3; channel++) {
+                base.data[i+channel] = Math.round(pixels.data[i+channel]*alpha + 255*(1-alpha));
+            }
+        }
+    }
+    ctx.putImageData(base, 0, 0);
+    return new Uint8Array(await (await pngBlob(canvas)).arrayBuffer());
+}
+
+async function prepareWrapAssets(configuration, customWraps, cache = new Map()) {
+    for (const roll of collectMissingWrapRolls([configuration], customWraps)) {
+        const previous = cache.get(roll.suffix);
+        if (previous) {
+            if (previous.finish !== roll.finish) throw new Error('Conflicting wrap names: ' + roll.name);
+            continue;
+        }
+        const source = factoryWraps.find(wrap => wrap.name === roll.finish)?.texture || roll.finish;
+        try {
+            const pattern = await loadImage(resolveAssetURL(source));
+            const [texture, icon] = await Promise.all([
+                applyWrapToTemplate(pattern, 'wrap_roll_texture_template', [1,17,76,47]),
+                applyWrapToTemplate(pattern, 'wrap_roll_icon_template', [8,5,37,56]),
+            ]);
+            cache.set(roll.suffix, {finish: roll.finish, texture, icon});
+        } catch (error) {
+            throw new Error('Could not generate wrap roll for ' + roll.name + ': ' + error.message);
+        }
+    }
+    return cache;
+}
+
 function downloadPack({filename, blob}) {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
@@ -143,7 +204,9 @@ function downloadPack({filename, blob}) {
 
 export async function downloadMinecraftPack(configuration, model) {
     const {texture, icon} = await prepareVehicle(configuration, model);
-    downloadPack(buildTestPack(configuration, texture, icon, loadCustomWraps()));
+    const customWraps = loadCustomWraps();
+    const wrapAssets = await prepareWrapAssets(configuration, customWraps);
+    downloadPack(buildTestPack(configuration, texture, icon, customWraps, wrapAssets));
 }
 
 // The garage has one stable pack identity per browser, independently of any
@@ -162,6 +225,7 @@ export async function downloadGarageMinecraftPack(configurations, onProgress = (
     const customWraps = loadCustomWraps();
     const {entries, skipped} = planGarageExport(configurations, customWraps);
     const prepared = [];
+    const wrapAssets = new Map();
     let renderer;
     try {
         if (entries.length) renderer = createIconRenderer();
@@ -171,7 +235,9 @@ export async function downloadGarageMinecraftPack(configurations, onProgress = (
             onProgress(i + 1, entries.length, name);
             try {
                 const model = get_vehicle_model(configuration);
-                prepared.push(await prepareVehicle(configuration, model, renderer));
+                const vehicle = await prepareVehicle(configuration, model, renderer);
+                await prepareWrapAssets(configuration, customWraps, wrapAssets);
+                prepared.push(vehicle);
             } catch (error) {
                 skipped.push({name, reason: error.message});
             }
@@ -184,7 +250,7 @@ export async function downloadGarageMinecraftPack(configurations, onProgress = (
     }
 
     if (prepared.length) {
-        downloadPack(buildGaragePack(prepared, garagePackID(), customWraps));
+        downloadPack(buildGaragePack(prepared, garagePackID(), customWraps, wrapAssets));
     }
     return {exported: prepared.length, skipped, total: configurations.length};
 }

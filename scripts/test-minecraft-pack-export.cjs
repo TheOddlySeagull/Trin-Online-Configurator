@@ -78,9 +78,10 @@ function readZip(bytes) {
 (async () => {
     const metadata = fs.readFileSync(path.join(__dirname, '../minecraft_vehicle_export_data.js'), 'utf8');
     const metadataURL = 'data:text/javascript;base64,' + Buffer.from(metadata).toString('base64');
+    const materialURL = 'data:text/javascript;base64,' + Buffer.from(fs.readFileSync(path.join(__dirname, '../minecraft_material_export_data.js'))).toString('base64');
     const src = fs.readFileSync(path.join(__dirname, '../minecraft_pack_export.js'), 'utf8')
-        .replace('./minecraft_vehicle_export_data.js', metadataURL);
-    const {buildTestPack, createTestPackFiles, isTestExportVehicle, getSkinSubName, createGaragePackFiles, buildGaragePack, planGarageExport, getExportMetadata, getInteriorPartTones, getInteriorMaterialLists} =
+        .replace('./minecraft_vehicle_export_data.js', metadataURL).replace('./minecraft_material_export_data.js', materialURL);
+    const {buildTestPack, createTestPackFiles, isTestExportVehicle, getSkinSubName, createGaragePackFiles, buildGaragePack, planGarageExport, getExportMetadata, getInteriorPartTones, getInteriorMaterialLists, getCraftingMaterials, collectMissingWrapRolls} =
         await import('data:text/javascript;base64,' + Buffer.from(src).toString('base64'));
     const minecraft = {packID:'iv_tcp_v3_civil', systemName:'trin_heavorum_crewcab_dually'};
     const id = '12345678-1234-4234-8234-123456789abc';
@@ -129,6 +130,7 @@ function readZip(bytes) {
     assert.deepEqual(definition.partTones, ['_black']);
     assert.ok(definition.extraMaterialLists[0].includes('mts:iv_tpp.upholstery_pile_black:0:3'));
     assert.ok(definition.extraMaterialLists[0].includes('mts:iv_tpp.paint_bucket_glacierwhite:0:1'));
+    assert.ok(definition.extraMaterialLists[0].includes('mts:iv_tpp.paint_bucket_ruby:0:1'));
     const prefix = 'assets/' + minecraft.packID + '/textures/';
     const resource = 'vehicles/' + minecraft.systemName + definition.subName + '.png';
     assert.deepEqual(files.get(prefix + resource), texture);
@@ -220,6 +222,36 @@ function readZip(bytes) {
         const m = getExportMetadata(configuration);
         return {configuration,texture:textureFixtures.get(m.textureDimensions.join('x')),icon};
     });
+    const palette = JSON.parse(fs.readFileSync(path.join(__dirname, '../paint_palette.json')));
+    for (const finish of [...palette.factoryColors, ...palette.factoryWoods, ...palette.factoryWraps]) {
+        const result = getCraftingMaterials({...configuration, paint_layers:[finish.name]});
+        assert.equal(result.lists[0].length, 2, finish.name);
+    }
+    const mixed = {...configuration, paint_layers:['Citrus','Ruby','Ruby','Dark Walnut','Black Marble','Gold Edition','Halloween Pumpkin'], has_interior_accent:true, interior_accent:'Dark Walnut'};
+    const recipe = getCraftingMaterials(mixed);
+    assert.deepEqual(recipe.lists[0], [
+        'mts:iv_tpp.paint_bucket_citruslime:0:1', 'mts:iv_tpp.paint_bucket_ruby:0:1',
+        'mts:iv_tpp.wood_panel_pile_dark_walnut:0:3', 'mts:iv_tdp_misc.crafting_stone_slab_nero_marquina:0:1',
+        'mts:iv_tpp.wrap_roll_gold:0:1', 'mts:iv_tpp.wrap_roll_pumpkin:0:1', 'mts:iv_tpp.upholstery_pile_black:0:3',
+    ]);
+    assert.deepEqual(recipe.rolls.map(r => r.suffix), ['pumpkin']);
+    const wrapConfig = {...configuration, paint_layers:['Halloween Pumpkin'], interior:'Gray'};
+    const wrapConfig2 = {...configuration, paint_layers:['Halloween Pumpkin'], interior:'Tan'};
+    const wrapConfig3 = {...configuration, paint_layers:['Camo Forest'], interior:'Gray'};
+    const wrapEntries = [wrapConfig,wrapConfig2,wrapConfig3].map(configuration => ({configuration, texture,icon}));
+    const rolls = collectMissingWrapRolls(wrapEntries.map(e => e.configuration));
+    assert.deepEqual(rolls.map(r => r.suffix), ['pumpkin','camoforest']);
+    const wrapAssets = new Map(rolls.map(r => [r.suffix, {texture:png(128,[80,90,100,255]), icon:png(64,[80,90,100,255])}]));
+    assert.throws(() => buildGaragePack(wrapEntries,id), /Missing generated wrap-roll images/);
+    const archive = readZip(Buffer.from(await buildGaragePack(wrapEntries,id,[],wrapAssets).blob.arrayBuffer()));
+    const rollSkin = JSON.parse(archive.get(assets + '/jsondefs/skins/wrap_roll.json'));
+    assert.deepEqual(rollSkin.skin, {packID:'iv_tpp',systemName:'wrap_roll'});
+    assert.deepEqual(rollSkin.definitions.map(d=>d.subName), ['_pumpkin','_camoforest']);
+    assert.ok(archive.has('assets/iv_tpp/textures/decors/wrap_roll_pumpkin.png'));
+    assert.ok(archive.has('assets/iv_tpp/textures/items/decors/wrap_roll_camoforest.png'));
+    assert.deepEqual(getCraftingMaterials({...configuration,paint_layers:['#F2FAFF']}).lists[0][0], 'mts:iv_tpp.paint_bucket_glacierwhite:0:1');
+    assert.equal(getCraftingMaterials({...configuration,paint_layers:[customSource]}, [{texture:customSource,name:'My Special Wrap'}]).rolls[0].suffix,'custommyspecialwrap');
+    assert.equal(getCraftingMaterials({...configuration,paint_layers:['Carbon Fiber']}).rolls.length,0);
     const fullGarage = buildGaragePack(wholeCatalogue,id);
     const fullArchive = readZip(Buffer.from(await fullGarage.blob.arrayBuffer()));
     assert.equal(fullArchive.size, 5 + 51 * 3);
