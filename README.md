@@ -103,3 +103,20 @@ palette file when exporting `data.js` values.
 Open `bike_configurator.html` through the local HTTP server. The preview loads the pinned upstream IVV OBJ and five original PNG variants directly from GitHub, with credit to HashimIsaPotato. An intersection of pixel differences across the four coloured references isolates the paintable area at runtime (1,062 pixels in the pinned IVV textures); white texture luminance supplies approximate shading. Factory paint, wraps, wood and custom solid colours are available. Download exports the composed 128×128 texture. The mask and shading need visual review before using any exported texture in Minecraft. No bike price, engine, upholstery or saved car configuration is changed. Internet access to GitHub and the Three.js CDN is needed.
 
 Run `node scripts/test-bike-paint-mask.cjs` to check that variant-only basket and pedal changes are excluded from the paint mask.
+
+## Minecraft vehicle identity
+
+Every catalogue entry explicitly declares `minecraft: { packID, systemName }`,
+using the pack namespace and vehicle JSON filename (without the extension).
+Where the current Civil Pack V3/V4 offers several trim definitions and the
+configurator does not distinguish them, Root (civil) or TQ1 (utility) is the
+initial target. Ropy Nova and Keipan Cross have their own Comfort definitions.
+The deprecated Footpather V3 and Ropy 2 door have no matching current vehicle
+JSON, so their mapping is deliberately null. They remain configurable.
+
+New model links use `packID:systemName` when available. Legacy variant-name links
+still work. Saved configurations retain the display name for compatibility and
+store the Minecraft identity separately; old saves and imported JSON are
+migrated against the catalogue. Unknown explicit IDs are not silently remapped.
+This metadata is the foundation for future Minecraft package exports, not a
+JAR exporter by itself. The experimental bike page is separate from this catalogue.

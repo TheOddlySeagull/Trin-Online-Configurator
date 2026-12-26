@@ -1,5 +1,5 @@
 import { restoreInteriorSelection } from "./configurator_interior_panels.js";
-import { trinCarModels } from './data.js';
+import { get_vehicle_model } from './data.js';
 import { createRenderPanel } from './configurator_renderer.js';
 import { createButtonPanelDiv, createButtonSpecificPanel } from './configurator_button_panel.js';
 import { calculateCurrentPrice, updatePricing, current_configured_model, resetCurrentModel, load_saved_configuration, calculatePrice, editing_configuration_id } from './comunicator.js';
@@ -182,7 +182,7 @@ function renderModelConfigurator() {
   const modelDetailName = urlParams.get("model");
 
   // Find the model to show, based on the model variant name
-  const modelToShow = trinCarModels.find((model) => model.variant === modelDetailName);
+  const modelToShow = get_vehicle_model(modelDetailName);
 
   // If the model is not found, show an error message
   if (!modelToShow) {
@@ -194,7 +194,7 @@ function renderModelConfigurator() {
     if (urlParams.has("edit")) {
       try {
         const saved = load_saved_configuration(urlParams.get("edit"));
-        if (saved.model !== modelToShow.variant) throw new Error("Configuration does not match this vehicle.");
+        if (get_vehicle_model(saved) !== modelToShow) throw new Error("Configuration does not match this vehicle.");
       } catch (error) {
         modelConfiguratorContainer.textContent = error.message;
         return;
