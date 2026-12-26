@@ -4,7 +4,7 @@ import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
 import { resolveAssetURL } from './asset_path.js';
 import { composeInventoryIcon } from './inventory_icon.js';
 import { loadCustomWraps } from './custom_wraps.js';
-import { buildTestPack, buildGaragePack, isExportVehicle, planGarageExport, validateExportTexture, collectMissingWrapRolls, ICON_SIZE } from './minecraft_pack_export.js';
+import { buildGaragePack, isExportVehicle, planGarageExport, validateExportTexture, collectMissingWrapRolls, ICON_SIZE } from './minecraft_pack_export.js';
 import { get_vehicle_model, factoryWraps } from './data.js';
 
 export { isExportVehicle };
@@ -215,13 +215,6 @@ function downloadPack({filename, blob}) {
     link.click();
     link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
-export async function downloadMinecraftPack(configuration, model) {
-    const {texture, icon} = await prepareVehicle(configuration, model);
-    const customWraps = loadCustomWraps();
-    const wrapAssets = await prepareWrapAssets(configuration, customWraps);
-    downloadPack(buildTestPack(configuration, texture, icon, customWraps, wrapAssets));
 }
 
 // The garage has one stable pack identity per browser, independently of any
