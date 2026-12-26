@@ -1,5 +1,6 @@
 // Export defaults verified against the Trin Civil Pack V3/V4 vehicle JSONs
-// and factory PNG headers. Recipe and part tone values are factory placeholders.
+// and factory PNG headers. Recipe and unrelated part tone values are factory placeholders.
+// interiorToneSlots uses the actual one-based toneIndex from the vehicle part slots.
 export const vehicleExportMetadata = {
     "iv_tcp_v3_civil:trin_heavorum_crewcab_dually": {
         "modelName": "trin_heavorum_crewcab_dually",
@@ -15,7 +16,10 @@ export const vehicleExportMetadata = {
                 "mts:iv_tpp.paint_bucket_glacierwhite:0:1",
                 "mts:iv_tpp.upholstery_pile_gray:0:3"
             ]
-        ]
+        ],
+        "interiorToneSlots": {
+            "1": "seat"
+        }
     },
     "iv_tcp_v3_civil:trin_bultizorg_substantial": {
         "modelName": "trin_bultizorg_substantial",
@@ -32,7 +36,14 @@ export const vehicleExportMetadata = {
                 "mts:iv_tpp.paint_bucket_jetblack:0:1",
                 "mts:iv_tpp.upholstery_pile_gray:0:3"
             ]
-        ]
+        ],
+        "interiorToneSlots": {
+            "1": "seat"
+        },
+        "upholsteryAmounts": {
+            "white": 5,
+            "red": 5
+        }
     },
     "iv_tcp_v3_civil:trin_trainingor_pickup_substantial": {
         "modelName": "trin_trainingor_pickup",
@@ -49,7 +60,10 @@ export const vehicleExportMetadata = {
                 "mts:iv_tpp.paint_bucket_teal:0:1",
                 "mts:iv_tpp.upholstery_pile_gray:0:3"
             ]
-        ]
+        ],
+        "interiorToneSlots": {
+            "1": "seat"
+        }
     },
     "iv_tcp_v3_civil:trin_trainingor_suv_substantial": {
         "modelName": "trin_trainingor_suv",
@@ -66,7 +80,10 @@ export const vehicleExportMetadata = {
                 "mts:iv_tpp.paint_bucket_teal:0:1",
                 "mts:iv_tpp.upholstery_pile_gray:0:3"
             ]
-        ]
+        ],
+        "interiorToneSlots": {
+            "1": "seat"
+        }
     },
     "iv_tcp_v3_civil:trin_sportail_large_substantial": {
         "modelName": "trin_sportail_large_substantial",
@@ -83,7 +100,10 @@ export const vehicleExportMetadata = {
                 "mts:iv_tpp.paint_bucket_electricblue:0:1",
                 "mts:iv_tpp.upholstery_pile_gray:0:3"
             ]
-        ]
+        ],
+        "interiorToneSlots": {
+            "1": "seat"
+        }
     },
     "iv_tcp_v3_civil:trin_sportail_small_substantial": {
         "modelName": "trin_sportail_small_substantial",
@@ -100,7 +120,10 @@ export const vehicleExportMetadata = {
                 "mts:iv_tpp.paint_bucket_electricblue:0:1",
                 "mts:iv_tpp.upholstery_pile_gray:0:3"
             ]
-        ]
+        ],
+        "interiorToneSlots": {
+            "1": "seat"
+        }
     },
     "iv_tcp_v3_civil:trin_footpather_phase1": {
         "modelName": "trin_footpather",
@@ -118,7 +141,12 @@ export const vehicleExportMetadata = {
                 "mts:iv_tpp.paint_bucket_lemonyellow:0:1",
                 "mts:iv_tpp.upholstery_pile_gray:0:3"
             ]
-        ]
+        ],
+        "interiorToneSlots": {
+            "1": "seat",
+            "2": "dashboard_lowend_nr",
+            "3": "dashboard_bottom_lowend"
+        }
     },
     "iv_tcp_v3_civil:trin_footpather_phase2": {
         "modelName": "trin_footpather",
@@ -136,7 +164,12 @@ export const vehicleExportMetadata = {
                 "mts:iv_tpp.paint_bucket_ivory:0:1",
                 "mts:iv_tpp.upholstery_pile_gray:0:3"
             ]
-        ]
+        ],
+        "interiorToneSlots": {
+            "1": "seat",
+            "2": "dashboard_midend_r1",
+            "3": "dashboard_bottom_lowend"
+        }
     },
     "iv_tcp_v3_civil:trin_footpather_specialsix": {
         "modelName": "trin_footpather",
@@ -155,7 +188,12 @@ export const vehicleExportMetadata = {
                 "mts:iv_tpp.paint_bucket_white:0:1",
                 "mts:iv_tpp.upholstery_pile_white:0:3"
             ]
-        ]
+        ],
+        "interiorToneSlots": {
+            "1": "seat",
+            "2": "dashboard_midend_r2",
+            "3": "dashboard_bottom_lowend"
+        }
     },
     "iv_tcp_v3_civil:trin_springbok_substantial": {
         "modelName": "trin_springbok_substantial",
@@ -171,7 +209,10 @@ export const vehicleExportMetadata = {
                 "mts:iv_tpp.paint_bucket_oceanblue:0:1",
                 "mts:iv_tpp.upholstery_pile_gray:0:3"
             ]
-        ]
+        ],
+        "interiorToneSlots": {
+            "1": "seat"
+        }
     },
     "iv_tcp_v3_civil:trin_devom_substantial": {
         "modelName": "trin_devom_substantial",
@@ -187,7 +228,10 @@ export const vehicleExportMetadata = {
                 "mts:iv_tpp.paint_bucket_firered:0:1",
                 "mts:iv_tpp.upholstery_pile_gray:0:3"
             ]
-        ]
+        ],
+        "interiorToneSlots": {
+            "1": "seat"
+        }
     },
     "iv_tcp_v3_civil:trin_devom_cabrio_substantial": {
         "modelName": "trin_devom_cabrio_substantial",
@@ -203,7 +247,10 @@ export const vehicleExportMetadata = {
                 "mts:iv_tpp.paint_bucket_firered:0:1",
                 "mts:iv_tpp.upholstery_pile_gray:0:3"
             ]
-        ]
+        ],
+        "interiorToneSlots": {
+            "1": "seat"
+        }
     },
     "iv_tcp_v3_civil:trin_flugoral_substantial": {
         "modelName": "trin_flugoral_substantial",
@@ -220,7 +267,10 @@ export const vehicleExportMetadata = {
                 "mts:iv_tpp.paint_bucket_jetblack:0:1",
                 "mts:iv_tpp.upholstery_pile_gray:0:3"
             ]
-        ]
+        ],
+        "interiorToneSlots": {
+            "1": "seat"
+        }
     },
     "iv_tcp_v3_civil:trin_ropy_4door_root": {
         "modelName": "trin_ropy_4door",
@@ -236,7 +286,10 @@ export const vehicleExportMetadata = {
                 "mts:iv_tpp.paint_bucket_glacierwhite:0:1",
                 "mts:iv_tpp.upholstery_pile_gray:0:3"
             ]
-        ]
+        ],
+        "interiorToneSlots": {
+            "1": "seat"
+        }
     },
     "iv_tcp_v3_civil:trin_ropy_4door_comfort": {
         "modelName": "trin_ropy_4door",
@@ -252,7 +305,10 @@ export const vehicleExportMetadata = {
                 "mts:iv_tpp.paint_bucket_glacierwhite:0:1",
                 "mts:iv_tpp.upholstery_pile_gray:0:3"
             ]
-        ]
+        ],
+        "interiorToneSlots": {
+            "1": "seat"
+        }
     },
     "iv_tcp_v3_civil:trin_keipan_root": {
         "modelName": "trin_keipan_root",
@@ -268,7 +324,10 @@ export const vehicleExportMetadata = {
                 "mts:iv_tpp.paint_bucket_white:0:1",
                 "mts:iv_tpp.upholstery_pile_gray:0:3"
             ]
-        ]
+        ],
+        "interiorToneSlots": {
+            "1": "seat"
+        }
     },
     "iv_tcp_v3_civil:trin_keipan_comfort": {
         "modelName": "trin_keipan_comfort",
@@ -284,7 +343,10 @@ export const vehicleExportMetadata = {
                 "mts:iv_tpp.paint_bucket_spruce:0:1",
                 "mts:iv_tpp.upholstery_pile_gray:0:3"
             ]
-        ]
+        ],
+        "interiorToneSlots": {
+            "1": "seat"
+        }
     },
     "iv_tcp_v3_civil:trin_rodeo_cabrio_comfort": {
         "modelName": "trin_rodeo_cabrio_comfort",
@@ -300,7 +362,10 @@ export const vehicleExportMetadata = {
                 "mts:iv_tpp.paint_bucket_jetblack:0:1",
                 "mts:iv_tpp.upholstery_pile_gray:0:3"
             ]
-        ]
+        ],
+        "interiorToneSlots": {
+            "1": "seat"
+        }
     },
     "iv_tcp_v3_civil:trin_rodeo_pickup_comfort": {
         "modelName": "trin_rodeo_pickup_comfort",
@@ -314,7 +379,10 @@ export const vehicleExportMetadata = {
                 "mts:iv_tpp.paint_bucket_jetblack:0:1",
                 "mts:iv_tpp.upholstery_pile_gray:0:3"
             ]
-        ]
+        ],
+        "interiorToneSlots": {
+            "1": "seat"
+        }
     },
     "iv_tcp_v3_civil:trin_rodeo_van_comfort": {
         "modelName": "trin_rodeo_van_comfort",
@@ -328,7 +396,10 @@ export const vehicleExportMetadata = {
                 "mts:iv_tpp.paint_bucket_jetblack:0:1",
                 "mts:iv_tpp.upholstery_pile_gray:0:3"
             ]
-        ]
+        ],
+        "interiorToneSlots": {
+            "1": "seat"
+        }
     },
     "iv_tcp_v3_civil:trin_rodeo_wagon_comfort": {
         "modelName": "trin_rodeo_wagon_comfort",
@@ -342,7 +413,10 @@ export const vehicleExportMetadata = {
                 "mts:iv_tpp.paint_bucket_jetblack:0:1",
                 "mts:iv_tpp.upholstery_pile_gray:0:3"
             ]
-        ]
+        ],
+        "interiorToneSlots": {
+            "1": "seat"
+        }
     },
     "iv_tcp_v3_civil:trin_urlon_sedan_n_substantial": {
         "modelName": "trin_urlon_sedan_n_substantial",
@@ -359,7 +433,10 @@ export const vehicleExportMetadata = {
                 "mts:iv_tpp.paint_bucket_teal:0:1",
                 "mts:iv_tpp.upholstery_pile_gray:0:3"
             ]
-        ]
+        ],
+        "interiorToneSlots": {
+            "1": "seat"
+        }
     },
     "iv_tcp_v3_civil:trin_urlon_sedan_compass_substantial": {
         "modelName": "trin_urlon_sedan_compass_substantial",
@@ -376,7 +453,10 @@ export const vehicleExportMetadata = {
                 "mts:iv_tpp.paint_bucket_teal:0:1",
                 "mts:iv_tpp.upholstery_pile_gray:0:3"
             ]
-        ]
+        ],
+        "interiorToneSlots": {
+            "1": "seat"
+        }
     },
     "iv_tcp_v3_civil:trin_urlon_wagon_substantial": {
         "modelName": "trin_urlon_wagon_substantial",
@@ -393,7 +473,10 @@ export const vehicleExportMetadata = {
                 "mts:iv_tpp.paint_bucket_teal:0:1",
                 "mts:iv_tpp.upholstery_pile_gray:0:3"
             ]
-        ]
+        ],
+        "interiorToneSlots": {
+            "1": "seat"
+        }
     },
     "iv_tcp_v3_civil:trin_econobox_cabrio_c_comfort": {
         "modelName": "trin_econobox_cabrio_c_comfort",
@@ -407,7 +490,8 @@ export const vehicleExportMetadata = {
                 "mts:iv_tpp.paint_bucket_pureblack:0:1",
                 "mts:iv_tpp.upholstery_pile_gray:0:3"
             ]
-        ]
+        ],
+        "interiorToneSlots": {}
     },
     "iv_tcp_v3_civil:trin_econobox_sedan_c_comfort": {
         "modelName": "trin_econobox_sedan_c_comfort",
@@ -421,7 +505,8 @@ export const vehicleExportMetadata = {
                 "mts:iv_tpp.paint_bucket_pureblack:0:1",
                 "mts:iv_tpp.upholstery_pile_gray:0:3"
             ]
-        ]
+        ],
+        "interiorToneSlots": {}
     },
     "iv_tcp_v3_civil:trin_econobox_hatchback_c_comfort": {
         "modelName": "trin_econobox_hatchback_c_comfort",
@@ -435,7 +520,8 @@ export const vehicleExportMetadata = {
                 "mts:iv_tpp.paint_bucket_pureblack:0:1",
                 "mts:iv_tpp.upholstery_pile_gray:0:3"
             ]
-        ]
+        ],
+        "interiorToneSlots": {}
     },
     "iv_tcp_v3_civil:trin_econobox_van_paneled_comfort": {
         "modelName": "trin_econobox_van_paneled_comfort",
@@ -451,7 +537,10 @@ export const vehicleExportMetadata = {
                 "mts:iv_tpp.paint_bucket_pureblack:0:1",
                 "mts:iv_tpp.upholstery_pile_gray:0:3"
             ]
-        ]
+        ],
+        "interiorToneSlots": {
+            "1": "seat"
+        }
     },
     "iv_tcp_v3_civil:trin_econobox_van_windowed_comfort": {
         "modelName": "trin_econobox_van_windowed_comfort",
@@ -467,7 +556,10 @@ export const vehicleExportMetadata = {
                 "mts:iv_tpp.paint_bucket_pureblack:0:1",
                 "mts:iv_tpp.upholstery_pile_gray:0:3"
             ]
-        ]
+        ],
+        "interiorToneSlots": {
+            "1": "seat"
+        }
     },
     "iv_tcp_v3_civil:trin_gobig_suv_cabrio_2door": {
         "modelName": "trin_gobig_suv_cabrio_2door",
@@ -483,7 +575,10 @@ export const vehicleExportMetadata = {
                 "mts:iv_tpp.paint_bucket_purewhite:0:1",
                 "mts:iv_tpp.upholstery_pile_gray:0:3"
             ]
-        ]
+        ],
+        "interiorToneSlots": {
+            "1": "seat"
+        }
     },
     "iv_tcp_v3_civil:trin_gobig_pickup_2door": {
         "modelName": "trin_gobig_pickup_2door",
@@ -499,7 +594,10 @@ export const vehicleExportMetadata = {
                 "mts:iv_tpp.paint_bucket_purewhite:0:1",
                 "mts:iv_tpp.upholstery_pile_gray:0:3"
             ]
-        ]
+        ],
+        "interiorToneSlots": {
+            "1": "seat"
+        }
     },
     "iv_tcp_v3_civil:trin_gobig_suv_2door": {
         "modelName": "trin_gobig_suv_2door",
@@ -515,7 +613,10 @@ export const vehicleExportMetadata = {
                 "mts:iv_tpp.paint_bucket_purewhite:0:1",
                 "mts:iv_tpp.upholstery_pile_gray:0:3"
             ]
-        ]
+        ],
+        "interiorToneSlots": {
+            "1": "seat"
+        }
     },
     "iv_tcp_v3_civil:trin_gobig_suv_4door": {
         "modelName": "trin_gobig_suv_4door",
@@ -531,7 +632,10 @@ export const vehicleExportMetadata = {
                 "mts:iv_tpp.paint_bucket_purewhite:0:1",
                 "mts:iv_tpp.upholstery_pile_gray:0:3"
             ]
-        ]
+        ],
+        "interiorToneSlots": {
+            "1": "seat"
+        }
     },
     "iv_tcp_v3_txs:trin_gobig_txs_suv_4x4": {
         "modelName": "trin_gobig_txs_suv_4x4",
@@ -548,7 +652,10 @@ export const vehicleExportMetadata = {
                 "mts:iv_tpp.paint_bucket_jetblack:0:1",
                 "mts:iv_tpp.upholstery_pile_gray:0:3"
             ]
-        ]
+        ],
+        "interiorToneSlots": {
+            "1": "seat"
+        }
     },
     "iv_tcp_v3_txs:trin_gobig_txs_pickup_6x6": {
         "modelName": "trin_gobig_txs_pickup_6x6",
@@ -565,7 +672,10 @@ export const vehicleExportMetadata = {
                 "mts:iv_tpp.paint_bucket_jetblack:0:1",
                 "mts:iv_tpp.upholstery_pile_gray:0:3"
             ]
-        ]
+        ],
+        "interiorToneSlots": {
+            "1": "seat"
+        }
     },
     "iv_tcp_v3_txs:trin_sportail_small_txs": {
         "modelName": "trin_sportail_small_txs",
@@ -581,7 +691,10 @@ export const vehicleExportMetadata = {
                 "mts:iv_tpp.paint_bucket_firered:0:1",
                 "mts:iv_tpp.paint_bucket_jetblack:0:1"
             ]
-        ]
+        ],
+        "interiorToneSlots": {
+            "1": "seat"
+        }
     },
     "iv_tcp_v3_txs:trin_formula": {
         "modelName": "trin_formula",
@@ -597,7 +710,10 @@ export const vehicleExportMetadata = {
                 "mts:iv_tpp.paint_bucket_firered:0:1",
                 "mts:iv_tpp.paint_bucket_jetblack:0:1"
             ]
-        ]
+        ],
+        "interiorToneSlots": {
+            "1": "seat"
+        }
     },
     "iv_tcp_v3_txs:trin_fabulide_txs": {
         "modelName": "trin_fabulide_txs",
@@ -613,7 +729,10 @@ export const vehicleExportMetadata = {
                 "mts:iv_tpp.paint_bucket_steelblue:0:1",
                 "mts:iv_tpp.paint_bucket_teal:0:1"
             ]
-        ]
+        ],
+        "interiorToneSlots": {
+            "1": "seat"
+        }
     },
     "iv_tcp_v3_utility:trin_bolter_tq3": {
         "modelName": "trin_bolter_tq3",
@@ -630,7 +749,10 @@ export const vehicleExportMetadata = {
                 "mts:iv_tpp.paint_bucket_jetblack:0:1",
                 "mts:iv_tpp.upholstery_pile_gray:0:3"
             ]
-        ]
+        ],
+        "interiorToneSlots": {
+            "1": "seat"
+        }
     },
     "iv_tcp_v3_utility:trin_capro3axle_tq3": {
         "modelName": "trin_capro3axle_tq3",
@@ -647,7 +769,10 @@ export const vehicleExportMetadata = {
                 "mts:iv_tpp.paint_bucket_teal:0:1",
                 "mts:iv_tpp.upholstery_pile_gray:0:3"
             ]
-        ]
+        ],
+        "interiorToneSlots": {
+            "1": "seat"
+        }
     },
     "iv_tcp_v3_utility:trin_foragon_nrml_halfwindow_tq3": {
         "modelName": "trin_foragon_nrml_halfwindow",
@@ -664,7 +789,10 @@ export const vehicleExportMetadata = {
                 "mts:iv_tpp.paint_bucket_softgreen:0:1",
                 "mts:iv_tpp.upholstery_pile_gray:0:3"
             ]
-        ]
+        ],
+        "interiorToneSlots": {
+            "1": "seat"
+        }
     },
     "iv_tcp_v3_utility:trin_foragon_nrml_minibus_tq3": {
         "modelName": "trin_foragon_nrml_minibus",
@@ -681,7 +809,10 @@ export const vehicleExportMetadata = {
                 "mts:iv_tpp.paint_bucket_softgreen:0:1",
                 "mts:iv_tpp.upholstery_pile_gray:0:3"
             ]
-        ]
+        ],
+        "interiorToneSlots": {
+            "1": "seat"
+        }
     },
     "iv_tcp_v3_utility:trin_foragon_nrml_panel_tq3": {
         "modelName": "trin_foragon_nrml_panel",
@@ -698,7 +829,10 @@ export const vehicleExportMetadata = {
                 "mts:iv_tpp.paint_bucket_softgreen:0:1",
                 "mts:iv_tpp.upholstery_pile_gray:0:3"
             ]
-        ]
+        ],
+        "interiorToneSlots": {
+            "1": "seat"
+        }
     },
     "iv_tcp_v3_utility:trin_foragon_nrml_pickup_tq3": {
         "modelName": "trin_foragon_nrml_pickup",
@@ -715,7 +849,10 @@ export const vehicleExportMetadata = {
                 "mts:iv_tpp.paint_bucket_softgreen:0:1",
                 "mts:iv_tpp.upholstery_pile_gray:0:3"
             ]
-        ]
+        ],
+        "interiorToneSlots": {
+            "1": "seat"
+        }
     },
     "iv_tcp_v3_utility:trin_juggernaut_mod_truck_tq3": {
         "modelName": "trin_juggernaut_mod_truck",
@@ -732,7 +869,10 @@ export const vehicleExportMetadata = {
                 "mts:iv_tpp.paint_bucket_milkcoffee:0:1",
                 "mts:iv_tpp.upholstery_pile_gray:0:3"
             ]
-        ]
+        ],
+        "interiorToneSlots": {
+            "1": "seat"
+        }
     },
     "iv_tcp_v3_utility:trin_juggernaut_semi_truck_s_tq3": {
         "modelName": "trin_juggernaut_semi_truck_s",
@@ -749,7 +889,10 @@ export const vehicleExportMetadata = {
                 "mts:iv_tpp.paint_bucket_milkcoffee:0:1",
                 "mts:iv_tpp.upholstery_pile_gray:0:3"
             ]
-        ]
+        ],
+        "interiorToneSlots": {
+            "1": "seat"
+        }
     },
     "iv_tcp_v3_utility:trin_tormador_tq3": {
         "modelName": "trin_tormador_tq3",
@@ -766,7 +909,10 @@ export const vehicleExportMetadata = {
                 "mts:iv_tpp.paint_bucket_electricblue:0:1",
                 "mts:iv_tpp.upholstery_pile_gray:0:3"
             ]
-        ]
+        ],
+        "interiorToneSlots": {
+            "1": "seat"
+        }
     },
     "iv_tcp_v3_utility:trin_transortus": {
         "modelName": "trin_transortus",
@@ -783,7 +929,11 @@ export const vehicleExportMetadata = {
                 "mts:iv_tpp.paint_bucket_deepblack:0:1",
                 "mts:iv_tpp.upholstery_pile_gray:0:3"
             ]
-        ]
+        ],
+        "interiorToneSlots": {
+            "1": "seat",
+            "2": "bus_seat"
+        }
     },
     "iv_tcp_v3_utility:trin_transortus_crystal": {
         "modelName": "trin_transortus",
@@ -800,7 +950,11 @@ export const vehicleExportMetadata = {
                 "mts:iv_tpp.paint_bucket_deepblack:0:1",
                 "mts:iv_tpp.upholstery_pile_gray:0:3"
             ]
-        ]
+        ],
+        "interiorToneSlots": {
+            "1": "seat",
+            "2": "bus_seat"
+        }
     },
     "iv_tcp_v3_civil:trin_urlon_sedan_v4": {
         "modelName": "trin_urlon_sedan_v4",
@@ -815,7 +969,10 @@ export const vehicleExportMetadata = {
             [
                 "mts:iv_tpp.upholstery_pile_white:0:3"
             ]
-        ]
+        ],
+        "interiorToneSlots": {
+            "1": "seat"
+        }
     },
     "iv_tcp_v3_utility:trin_trumon": {
         "modelName": "trin_trumon",
@@ -835,6 +992,9 @@ export const vehicleExportMetadata = {
                 "mts:iv_tpp.paint_bucket_gunstock:0:1",
                 "mts:iv_tpp.upholstery_pile_gray:0:3"
             ]
-        ]
+        ],
+        "interiorToneSlots": {
+            "1": "seat"
+        }
     }
 };

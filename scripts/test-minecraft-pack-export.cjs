@@ -80,7 +80,7 @@ function readZip(bytes) {
     const metadataURL = 'data:text/javascript;base64,' + Buffer.from(metadata).toString('base64');
     const src = fs.readFileSync(path.join(__dirname, '../minecraft_pack_export.js'), 'utf8')
         .replace('./minecraft_vehicle_export_data.js', metadataURL);
-    const {buildTestPack, createTestPackFiles, isTestExportVehicle, getSkinSubName, createGaragePackFiles, buildGaragePack, planGarageExport, getExportMetadata} =
+    const {buildTestPack, createTestPackFiles, isTestExportVehicle, getSkinSubName, createGaragePackFiles, buildGaragePack, planGarageExport, getExportMetadata, getInteriorPartTones, getInteriorMaterialLists} =
         await import('data:text/javascript;base64,' + Buffer.from(src).toString('base64'));
     const minecraft = {packID:'iv_tcp_v3_civil', systemName:'trin_heavorum_crewcab_dually'};
     const id = '12345678-1234-4234-8234-123456789abc';
@@ -126,7 +126,9 @@ function readZip(bytes) {
     assert.equal(definition.subName, "_glacierwhiteandruby_black");
     assert.equal(definition.modelName, minecraft.systemName);
     assert.equal(definition.extraMaterialLists.length, 1);
-    assert.deepEqual(definition.partTones, ['_gray']);
+    assert.deepEqual(definition.partTones, ['_black']);
+    assert.ok(definition.extraMaterialLists[0].includes('mts:iv_tpp.upholstery_pile_black:0:3'));
+    assert.ok(definition.extraMaterialLists[0].includes('mts:iv_tpp.paint_bucket_glacierwhite:0:1'));
     const prefix = 'assets/' + minecraft.packID + '/textures/';
     const resource = 'vehicles/' + minecraft.systemName + definition.subName + '.png';
     assert.deepEqual(files.get(prefix + resource), texture);
@@ -174,6 +176,23 @@ function readZip(bytes) {
     assert.deepEqual(busSkin.definitions[0].partTones, ['_gray','_8']);
     assert.throws(() => createGaragePackFiles([...entries, entries[0]], id), /Duplicate/);
     assert.throws(() => createGaragePackFiles([{configuration:keipan, texture, icon}], id), /512×256/);
+    const interior = (systemName, color, packID = 'iv_tcp_v3_civil') => ({minecraft:{packID,systemName},interior:color});
+    assert.deepEqual(getInteriorPartTones(interior('trin_heavorum_crewcab_dually','Tan')), ['_beige']);
+    assert.ok(getInteriorMaterialLists(interior('trin_heavorum_crewcab_dually','Tan'))[0].includes('mts:iv_tpp.upholstery_pile_tan:0:3'));
+    assert.deepEqual(getInteriorPartTones(interior('trin_footpather_phase1','Brown')), ['_brown','_lowend_nr_b','_lowend_b']);
+    assert.deepEqual(getInteriorPartTones(interior('trin_footpather_phase2','Tan')), ['_beige','_midend_r1_t','_lowend_t']);
+    assert.deepEqual(getInteriorPartTones(interior('trin_footpather_specialsix','White')), ['_white','_midend_r2_g','_lowend_w']);
+    assert.deepEqual(getInteriorPartTones(interior('trin_footpather_specialsix','Gray & Blue')), ['_grayblue','_midend_r2_g','_lowend_g']);
+    assert.deepEqual(getInteriorPartTones(interior('trin_rodeo_pickup_comfort','Red')), ['_red']);
+    assert.deepEqual(getInteriorPartTones(interior('trin_econobox_sedan_c_comfort','Red')), []);
+    assert.deepEqual(getInteriorPartTones(interior('trin_transortus','Gray & Blue','iv_tcp_v3_utility')), ['_grayblue','_3']);
+    assert.deepEqual(getInteriorPartTones(interior('trin_transortus_crystal','White','iv_tcp_v3_utility')), ['_white','_7']);
+    assert.deepEqual(getInteriorPartTones(interior('trin_transortus_crystal','Brown','iv_tcp_v3_utility')), ['_brown','_8']);
+    assert.deepEqual(getInteriorPartTones(interior('trin_trumon','Black','iv_tcp_v3_utility')), ['_black','_gray','_chrome']);
+    assert.ok(getInteriorMaterialLists(interior('trin_bultizorg_substantial','White'))[0].includes('mts:iv_tpp.upholstery_pile_white:0:5'));
+    assert.ok(getInteriorMaterialLists(interior('trin_bultizorg_substantial','Gray & Blue'))[0].includes('mts:iv_tpp.upholstery_pile_grayblue:0:3'));
+    assert.ok(!getInteriorMaterialLists(interior('trin_formula','Red','iv_tcp_v3_txs'))[0].some(m => m.includes('upholstery_pile')));
+    assert.throws(() => getInteriorPartTones(interior('trin_heavorum_crewcab_dually','Purple')), /Unsupported interior/);
     const catalogText = fs.readFileSync(path.join(__dirname, '../data.js'),'utf8');
     const ids = [...catalogText.matchAll(/minecraft: \{ packID: "([^"]+)", systemName: "([^"]+)" \}/g)];
     assert.equal(ids.length, 51);
@@ -181,6 +200,15 @@ function readZip(bytes) {
         const m = getExportMetadata({minecraft:{packID,systemName}});
         assert.ok(m, systemName);
         assert.equal(m.extraMaterialLists.length, 1);
+        for (const color of ['Gray','White','Brown','Red','Tan','Black','Gray & Blue']) {
+            const c = {minecraft:{packID,systemName},interior:color};
+            const tones = getInteriorPartTones(c, m);
+            assert.ok(tones.every(t => typeof t === 'string'));
+            const lists = getInteriorMaterialLists(c, m);
+            assert.equal(lists.length, m.extraMaterialLists.length);
+            assert.deepEqual(lists.map(l => l.filter(x => !x.includes('upholstery_pile'))),
+                m.extraMaterialLists.map(l => l.filter(x => !x.includes('upholstery_pile'))));
+        }
     }
     // Exercise every mapped catalogue vehicle in one archive.
     const textureFixtures = new Map([
@@ -198,5 +226,5 @@ function readZip(bytes) {
     if (process.argv[3]) fs.writeFileSync(process.argv[3], Buffer.from(await fullGarage.blob.arrayBuffer()));
     // Optionally leave a unit-test JAR for JVM/ZIP-tool verification.
     if (process.argv[2]) fs.writeFileSync(process.argv[2], bytes);
-    console.log('PASS: JAR paths, ZIP central directory and CRCs, original PNG bytes, Java 8 loader, 51-vehicle multi-pack export, duplicate and unsupported handling');
+    console.log('PASS: JAR paths, ZIP central directory and CRCs, original PNG bytes, Java 8 loader, 51-vehicle multi-pack export, interior tone and material mapping, duplicate and unsupported handling');
 })().catch(error => { console.error(error); process.exitCode = 1; });

@@ -67,6 +67,71 @@ export function getSkinSubName(configuration, customWraps = []) {
     return '_' + body + '_' + interior;
 }
 
+// IDs verified against the current Trin Part Pack main branch. Use _tan for
+// seats/vents once the backward-compatible Tan alias is released.
+const TAN_SEAT_TONE = '_beige';
+const interiorFinishes = {
+    gray:     { seat: '_gray',     dashboard: 'g', bus: '_8' },
+    white:    { seat: '_white',    dashboard: 'w', bus: '_7' },
+    brown:    { seat: '_brown',    dashboard: 'b' },
+    red:      { seat: '_red',      dashboard: 'r', bus: '_2' },
+    tan:      { seat: TAN_SEAT_TONE, dashboard: 't' },
+    black:    { seat: '_black',    dashboard: 'g' },
+    grayblue: { seat: '_grayblue', dashboard: 'g', bus: '_3' },
+};
+
+// Only registered dashboard variants, not just textures present on disk.
+// _b is brown. There are no Black/Gray & Blue dashboards, and the R2 main
+// console currently has no registered White variant.
+const dashboardTones = {
+    dashboard_lowend_nr: {prefix: '_lowend_nr_', suffixes: 'gwrtb'},
+    dashboard_midend_r1: {prefix: '_midend_r1_', suffixes: 'gwrtb'},
+    dashboard_midend_r2: {prefix: '_midend_r2_', suffixes: 'grtb'},
+    dashboard_bottom_lowend: {prefix: '_lowend_', suffixes: 'gwrtb'},
+};
+
+function getInteriorFinish(name) {
+    const key = normalizeSkinName(name);
+    if (!Object.hasOwn(interiorFinishes, key)) throw new Error('Unsupported interior color: ' + name);
+    return {key, ...interiorFinishes[key]};
+}
+
+// toneIndex is one-based. Change only the slots actually used for upholstery
+// or interior parts; retain unrelated defaults (e.g. the Trumon light tones).
+export function getInteriorPartTones(configuration, metadata = getExportMetadata(configuration)) {
+    if (!metadata) throw new Error('Vehicle not supported for Minecraft export.');
+    const finish = getInteriorFinish(configuration.interior);
+    const tones = [...metadata.partTones];
+    for (const [index, kind] of Object.entries(metadata.interiorToneSlots || {})) {
+        const offset = Number(index) - 1;
+        if (kind === 'seat') {
+            tones[offset] = finish.seat;
+        } else if (kind === 'bus_seat') {
+            // Numbered passenger-seat patterns are not all available in the
+            // upholstery palette. Keep the factory pattern when no match exists.
+            tones[offset] = finish.bus || tones[offset] || '_8';
+        } else if (Object.hasOwn(dashboardTones, kind)) {
+            const {prefix, suffixes} = dashboardTones[kind];
+            const suffix = suffixes.includes(finish.dashboard) ? finish.dashboard : 'g';
+            tones[offset] = prefix + suffix;
+        }
+    }
+    return tones;
+}
+
+// Replace only the interior crafting material. The exterior recipe stays
+// unchanged until the exterior material mapping is implemented.
+export function getInteriorMaterialLists(configuration, metadata = getExportMetadata(configuration)) {
+    if (!metadata) throw new Error('Vehicle not supported for Minecraft export.');
+    const {key} = getInteriorFinish(configuration.interior);
+    return metadata.extraMaterialLists.map(list => list.map(material => {
+        const match = /^mts:iv_tpp\.upholstery_pile_[a-z0-9_]+:0:(\d+)$/.exec(material);
+        if (!match) return material;
+        const amount = metadata.upholsteryAmounts?.[key] ?? Number(match[1]);
+        return 'mts:iv_tpp.upholstery_pile_' + key + ':0:' + amount;
+    }));
+}
+
 export function createForgeLoader(packID) {
     if (!/^trin_garage_[a-f0-9]{32}$/.test(packID)) throw new Error('Invalid pack ID.');
     const bytes = Uint8Array.from(atob(loaderTemplate), char => char.charCodeAt(0));
@@ -118,6 +183,7 @@ export function planGarageExport(configurations, customWraps = []) {
             if (!isExportVehicle(configuration)) throw new Error('No supported Minecraft vehicle ID.');
             if (!configuration.texture_url) throw new Error('No saved texture.');
             const subName = getSkinSubName(configuration, customWraps);
+            getInteriorFinish(configuration.interior);
             const {packID, systemName} = configuration.minecraft;
             const itemID = packID + ':' + systemName + subName;
             if (seen.has(itemID)) throw new Error('Duplicate Minecraft item ID: ' + itemID);
@@ -161,10 +227,11 @@ export function createGaragePackFiles(entries, id, customWraps = [], packName = 
             subName,
             modelName: metadata.modelName,
             name: vehicleName + ' - ' + name,
-            description: 'Trin Garage skin. Factory parts, tones and crafting recipe.',
-            extraMaterialLists: metadata.extraMaterialLists,
+            description: 'Trin Garage skin. Customized interior; factory exterior recipe and parts.',
+            extraMaterialLists: getInteriorMaterialLists(configuration, metadata),
         };
-        if (metadata.partTones.length) definition.partTones = metadata.partTones;
+        const partTones = getInteriorPartTones(configuration, metadata);
+        if (partTones.length) definition.partTones = partTones;
         groups.get(key).definitions.push(definition);
         resources.set(texturePath, texture);
         resources.set(iconPath, icon);
