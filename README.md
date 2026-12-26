@@ -126,9 +126,11 @@ JAR exporter by itself. The experimental bike page is separate from this catalog
 
 ## Minecraft 1.12.2 JAR export
 
-Open **My Garage** and click **Export My Garage** to create one ready-to-use
-Minecraft content pack, or **Export Minecraft JAR (1.12.2)** on a supported
-vehicle card to generate a single-vehicle pack. All 51 mapped Trin vehicles
+Open **My Garage** and click **Export to Trin Pack** to open a compact
+checklist of your saved vehicles. All vehicles are selected by default;
+deselect any you do not want to include, then confirm to create one ready-to-use
+Minecraft content pack. Select just one vehicle for a single-vehicle pack.
+All 51 mapped Trin vehicles
 are supported; the deprecated Footpather V3 and Ropy 2 door are unmapped.
 The browser renders branded 128×128 inventory icons, preserves the saved
 vehicle textures at their verified native dimensions, and groups skins by
@@ -138,9 +140,10 @@ The garage export shows progress and lists skipped configurations (unsupported
 models, missing textures, duplicate item IDs, or rendering errors). It exports
 all successfully prepared skins in one JAR. When several garage configurations
 have the same Minecraft item ID, the most recently added entry takes precedence.
-Re-exporting the garage from the same browser retains the pack ID and filename;
-replace the old JAR rather than installing both. Don't install single-vehicle
-exports alongside a garage JAR containing the same skins.
+Re-exporting from the same browser retains the pack ID and filename, even if
+you choose a different subset of vehicles; replace the old JAR rather than
+installing both. Do not remove previously used skins from an installed pack
+without first accounting for vehicles using them in Minecraft.
 
 Test in Minecraft 1.12.2 with Forge, Immersive Vehicles 24.0.0 or later, Trin
 Civil Pack V3/V4 and Trin Part Pack. Put the JAR in the mods folder on both
@@ -209,6 +212,7 @@ Run automated checks:
 ```bash
 node scripts/test-inventory-icon.cjs
 node scripts/test-minecraft-pack-export.cjs /tmp/trin-export-test.jar
+node scripts/test-garage-export-selection.cjs
 unzip -t /tmp/trin-export-test.jar
 node scripts/test-configuration-editing.cjs
 node scripts/test-vehicle-identity.cjs

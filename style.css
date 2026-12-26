@@ -1267,3 +1267,117 @@ Custom Tiled Upload Styles
 .garage-export-status:empty {
     display: none;
 }
+
+/* Compact Minecraft package selection, used by the garage toolbar. */
+.garage-export-dialog {
+    box-sizing: border-box;
+    width: min(460px, calc(100% - 24px));
+    max-height: calc(100% - 24px);
+    padding: 18px;
+    color: #242424;
+    background: #e2e2e2;
+    border: 2px solid #333;
+    border-radius: 6px;
+    box-shadow: 0 8px 26px #0007;
+    line-height: 1.35;
+}
+.garage-export-dialog::backdrop {
+    background: #0009;
+}
+.garage-export-dialog h2 {
+    margin: 0 0 14px;
+    font-size: 20px;
+    text-align: left;
+}
+.garage-export-selection-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 14px;
+    padding: 0 1px 8px;
+}
+.garage-export-selection-toolbar label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: bold;
+    cursor: pointer;
+}
+.garage-export-checklist {
+    max-height: min(48vh, 360px);
+    overflow: auto;
+    border: 1px solid #aaa;
+    background: #f3f3f3;
+    border-radius: 4px;
+    overscroll-behavior: contain;
+}
+.garage-export-checklist > p {
+    margin: 12px;
+}
+.garage-export-choice {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 8px 10px;
+    border-bottom: 1px solid #d2d2d2;
+    cursor: pointer;
+}
+.garage-export-choice:last-child {
+    border-bottom: 0;
+}
+.garage-export-choice:hover {
+    background: #dff3f3;
+}
+.garage-export-dialog input[type="checkbox"] {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: #347d81;
+    cursor: pointer;
+}
+.garage-export-choice-text {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    overflow-wrap: anywhere;
+}
+.garage-export-choice-text strong {
+    font-size: 14px;
+}
+.garage-export-choice-text small {
+    color: #555;
+    font-size: 12px;
+}
+.garage-export-choice-text .garage-export-unsupported {
+    color: #925216;
+}
+.garage-export-dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+}
+.garage-export-dialog-actions button {
+    width: auto;
+    min-width: 90px;
+    margin: 0;
+    padding: 7px 12px;
+    font-size: 14px;
+}
+.garage-export-dialog-actions .garage-export-confirm {
+    background: #99ffff;
+    border-color: #347d81;
+    font-weight: bold;
+}
+.garage-export-dialog-actions button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+.garage-export-replacement-note {
+    margin: 10px 0 0;
+    font-size: 12px;
+    color: #555;
+}

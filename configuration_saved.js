@@ -1,4 +1,5 @@
-import { isExportVehicle, downloadMinecraftPack, downloadGarageMinecraftPack } from "./minecraft_pack_export_ui.js";
+import { isExportVehicle, downloadGarageMinecraftPack } from "./minecraft_pack_export_ui.js";
+import { selectGarageVehicles } from "./garage_export_selection.js";
 import { loadCustomWraps } from "./custom_wraps.js";
 import { delete_saved_configuration, calculatePrice, save_new_configuration, get_saved_configurations } from "./comunicator.js";
 import { get_vehicle_model, get_vehicle_id, partMapping, get_texture, get_interior_texture_type } from "./data.js";
@@ -40,17 +41,19 @@ function read_configurations() {
     toolbar.appendChild(importButton);
     const garageButton = document.createElement('button');
     garageButton.classList.add('saved-configuration-card-button');
-    garageButton.textContent = 'Export My Garage';
-    garageButton.title = 'Export all supported saved vehicles as a Minecraft 1.12.2 JAR';
+    garageButton.textContent = 'Export to Trin Pack';
+    garageButton.title = 'Choose vehicles to export as a Minecraft 1.12.2 JAR';
     const exportStatus = document.createElement('div');
     exportStatus.className = 'garage-export-status';
     exportStatus.setAttribute('role', 'status');
     exportStatus.setAttribute('aria-live', 'polite');
     garageButton.addEventListener('click', async () => {
         garageButton.disabled = true;
-        exportStatus.textContent = 'Preparing Minecraft 1.12.2 garage export…';
         try {
-            const result = await downloadGarageMinecraftPack(get_saved_configurations(), (current, total, name) => {
+            const selected = await selectGarageVehicles(get_saved_configurations(), isExportVehicle);
+            if (!selected) return;
+            exportStatus.textContent = 'Preparing Minecraft 1.12.2 garage export…';
+            const result = await downloadGarageMinecraftPack(selected, (current, total, name) => {
                 exportStatus.textContent = 'Generating ' + current + '/' + total + ': ' + name;
             });
             exportStatus.textContent = result.exported
@@ -384,28 +387,6 @@ export function create_saved_configuration_card(configuration) {
     buttonLine.appendChild(removeButton);
     buttonLine.appendChild(shareButton);
     buttonLine.appendChild(exportButton);
-    // Single-vehicle Minecraft export remains available alongside the garage export.
-    if (isExportVehicle(model)) {
-        const minecraftButton = document.createElement('button');
-        minecraftButton.classList.add('saved-configuration-card-button');
-        minecraftButton.textContent = 'Export Minecraft JAR (1.12.2)';
-        minecraftButton.addEventListener('click', async () => {
-            minecraftButton.disabled = true;
-            minecraftButton.textContent = 'Generating JAR…';
-            try {
-                await downloadMinecraftPack(configuration, model);
-                minecraftButton.textContent = 'Download JAR again';
-            } catch (error) {
-                console.error('Minecraft export failed:', error);
-                alert('Could not export Minecraft JAR: ' + error.message);
-                minecraftButton.textContent = 'Retry Minecraft JAR export';
-            } finally {
-                minecraftButton.disabled = false;
-            }
-        });
-        buttonLine.appendChild(minecraftButton);
-    }
-
 
     //##########################################################################################################
 
