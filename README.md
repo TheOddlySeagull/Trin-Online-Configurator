@@ -131,7 +131,9 @@ Dually** configuration. Open My Configurations and click **Test Minecraft JAR
 (1.12.2)** on its card. The browser generates an independent JAR locally,
 including a 512×512 vehicle texture, a transparent 128×128 inventory icon
 rendered from the saved model, skin definition, pack metadata and a Java 8
-Forge loader. No upload or server-side build is needed.
+Forge loader. No upload or server-side build is needed. The generated icon uses the supplied Trin logo
+overlay and hard-edged vehicle pixels (alpha 0 or 255); the logo retains its
+intentional semitransparent border, matching the original factory icons.
 
 Test in a disposable Minecraft 1.12.2 instance with Forge, Immersive Vehicles
 24.0.0 or later, Trin Civil Pack V3/V4 and Trin Part Pack. Put the JAR in the
@@ -158,6 +160,7 @@ any Java code in the browser.
 Run automated checks (the optional path writes a synthetic test archive):
 
 ```bash
+node scripts/test-inventory-icon.cjs
 node scripts/test-minecraft-pack-export.cjs /tmp/trin-export-test.jar
 unzip -t /tmp/trin-export-test.jar
 node scripts/test-configuration-editing.cjs

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
 import { resolveAssetURL } from './asset_path.js';
+import { composeInventoryIcon } from './inventory_icon.js';
 import { buildTestPack, isTestExportVehicle, TEST_VEHICLE } from './minecraft_pack_export.js';
 
 export { isTestExportVehicle };
@@ -27,7 +28,7 @@ async function renderInventoryIcon(model, textureBlob) {
             if (child.isMesh) {
                 for (const material of [].concat(child.material)) {
                     material.map = texture;
-                    material.transparent = true;
+                    material.transparent = false;
                     material.alphaTest = 0.5;
                     material.needsUpdate = true;
                 }
@@ -65,11 +66,31 @@ async function renderInventoryIcon(model, textureBlob) {
         light.position.set(1, 1, 1).normalize();
         scene.add(light);
 
-        renderer = new THREE.WebGLRenderer({alpha: true, antialias: true, preserveDrawingBuffer: true});
+        renderer = new THREE.WebGLRenderer({alpha: true, antialias: false, preserveDrawingBuffer: true});
         renderer.setSize(TEST_VEHICLE.iconSize, TEST_VEHICLE.iconSize);
         renderer.setClearColor(0x000000, 0);
         renderer.render(scene, camera);
-        return new Uint8Array(await (await pngBlob(renderer.domElement)).arrayBuffer());
+        const size = TEST_VEHICLE.iconSize;
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = size;
+        const ctx = canvas.getContext('2d', {willReadFrequently: true});
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(renderer.domElement, 0, 0);
+        const vehicle = ctx.getImageData(0, 0, size, size);
+
+        const logo = new Image();
+        logo.src = new URL('./img/trin_item_overlay.png', import.meta.url).href;
+        await logo.decode();
+        if (logo.naturalWidth !== size || logo.naturalHeight !== size) {
+            throw new Error('The Trin logo overlay has an unexpected size.');
+        }
+        ctx.clearRect(0, 0, size, size);
+        ctx.drawImage(logo, 0, 0);
+        const overlay = ctx.getImageData(0, 0, size, size);
+        const result = ctx.createImageData(size, size);
+        result.data.set(composeInventoryIcon(vehicle.data, overlay.data, size));
+        ctx.putImageData(result, 0, 0);
+        return new Uint8Array(await (await pngBlob(canvas)).arrayBuffer());
     } finally {
         URL.revokeObjectURL(url);
         if (object) {
