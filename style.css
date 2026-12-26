@@ -1246,3 +1246,24 @@ Custom Tiled Upload Styles
     width: 100%;
     height: 100%;
 }
+
+/* Garage-wide actions and export progress */
+.garage-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 12px;
+}
+.garage-toolbar .saved-configuration-card-button {
+    flex: 1 1 230px;
+    width: auto;
+    margin: 0;
+}
+.garage-export-status {
+    flex-basis: 100%;
+    overflow-wrap: anywhere;
+}
+.garage-export-status:empty {
+    display: none;
+}

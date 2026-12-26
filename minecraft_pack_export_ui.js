@@ -3,9 +3,10 @@ import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
 import { resolveAssetURL } from './asset_path.js';
 import { composeInventoryIcon } from './inventory_icon.js';
 import { loadCustomWraps } from './custom_wraps.js';
-import { buildTestPack, isTestExportVehicle, TEST_VEHICLE } from './minecraft_pack_export.js';
+import { buildTestPack, buildGaragePack, isExportVehicle, planGarageExport, validateExportTexture, ICON_SIZE } from './minecraft_pack_export.js';
+import { get_vehicle_model } from './data.js';
 
-export { isTestExportVehicle };
+export { isExportVehicle };
 
 function pngBlob(canvas) {
     return new Promise((resolve, reject) => {
@@ -15,7 +16,7 @@ function pngBlob(canvas) {
 
 // Render a fixed, transparent 128px icon from the same model and saved texture
 // as the configurator. Independent from the user's current orbit/zoom.
-async function renderInventoryIcon(model, textureBlob) {
+async function renderInventoryIcon(model, textureBlob, sharedRenderer = null) {
     const url = URL.createObjectURL(textureBlob);
     let object, texture, renderer;
     try {
@@ -67,11 +68,11 @@ async function renderInventoryIcon(model, textureBlob) {
         light.position.set(1, 1, 1).normalize();
         scene.add(light);
 
-        renderer = new THREE.WebGLRenderer({alpha: true, antialias: false, preserveDrawingBuffer: true});
-        renderer.setSize(TEST_VEHICLE.iconSize, TEST_VEHICLE.iconSize);
+        renderer = sharedRenderer || createIconRenderer();
+        renderer.setSize(ICON_SIZE, ICON_SIZE);
         renderer.setClearColor(0x000000, 0);
         renderer.render(scene, camera);
-        const size = TEST_VEHICLE.iconSize;
+        const size = ICON_SIZE;
         const canvas = document.createElement('canvas');
         canvas.width = canvas.height = size;
         const ctx = canvas.getContext('2d', {willReadFrequently: true});
@@ -104,23 +105,32 @@ async function renderInventoryIcon(model, textureBlob) {
             materials.forEach(material => material.dispose());
         }
         texture?.dispose();
-        renderer?.dispose();
-        renderer?.forceContextLoss();
+        if (!sharedRenderer) {
+            renderer?.dispose();
+            renderer?.forceContextLoss();
+        }
     }
 }
 
-export async function downloadTestMinecraftPack(configuration, model) {
-    if (!isTestExportVehicle(model) || !isTestExportVehicle(configuration)) {
-        throw new Error('Only the Heavorum Crew Cab Dually is supported by this test.');
+function createIconRenderer() {
+    return new THREE.WebGLRenderer({alpha: true, antialias: false, preserveDrawingBuffer: true});
+}
+
+async function prepareVehicle(configuration, model, renderer = null) {
+    if (!isExportVehicle(model) || !isExportVehicle(configuration)) {
+        throw new Error('This vehicle is not supported for Minecraft export.');
     }
     if (!configuration.texture_url) throw new Error('This configuration has no saved texture.');
     const response = await fetch(resolveAssetURL(configuration.texture_url));
     if (!response.ok) throw new Error('Could not load the saved texture (HTTP ' + response.status + ').');
     const texture = new Uint8Array(await response.arrayBuffer());
+    validateExportTexture(configuration, texture);
     const textureBlob = new Blob([texture], {type: 'image/png'});
-    const icon = await renderInventoryIcon(model, textureBlob);
-    const {filename, blob} = buildTestPack(configuration, texture, icon, loadCustomWraps());
+    const icon = await renderInventoryIcon(model, textureBlob, renderer);
+    return {configuration, texture, icon};
+}
 
+function downloadPack({filename, blob}) {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
@@ -129,4 +139,52 @@ export async function downloadTestMinecraftPack(configuration, model) {
     link.click();
     link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+export async function downloadMinecraftPack(configuration, model) {
+    const {texture, icon} = await prepareVehicle(configuration, model);
+    downloadPack(buildTestPack(configuration, texture, icon, loadCustomWraps()));
+}
+
+// The garage has one stable pack identity per browser, independently of any
+// individual saved configuration. Re-exporting replaces the same JAR.
+function garagePackID() {
+    const key = 'trin_garage_export_id';
+    let id = localStorage.getItem(key);
+    if (!id || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(id)) {
+        id = crypto.randomUUID();
+        localStorage.setItem(key, id);
+    }
+    return id;
+}
+
+export async function downloadGarageMinecraftPack(configurations, onProgress = () => {}) {
+    const customWraps = loadCustomWraps();
+    const {entries, skipped} = planGarageExport(configurations, customWraps);
+    const prepared = [];
+    let renderer;
+    try {
+        if (entries.length) renderer = createIconRenderer();
+        for (let i = 0; i < entries.length; i++) {
+            const {configuration} = entries[i];
+            const name = configuration.name || configuration.model;
+            onProgress(i + 1, entries.length, name);
+            try {
+                const model = get_vehicle_model(configuration);
+                prepared.push(await prepareVehicle(configuration, model, renderer));
+            } catch (error) {
+                skipped.push({name, reason: error.message});
+            }
+            // Yield between vehicles so progress can paint in large garages.
+            await new Promise(resolve => setTimeout(resolve, 0));
+        }
+    } finally {
+        renderer?.dispose();
+        renderer?.forceContextLoss();
+    }
+
+    if (prepared.length) {
+        downloadPack(buildGaragePack(prepared, garagePackID(), customWraps));
+    }
+    return {exported: prepared.length, skipped, total: configurations.length};
 }

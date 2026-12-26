@@ -63,7 +63,7 @@ node scripts/test-custom-wraps.cjs
 ```
 
 ## Editing saved configurations
-Use **Edit** on a card in My Configurations to reopen its vehicle with its saved
+Use **Edit** on a card in My Garage to reopen its vehicle with its saved
 texture, paint layers, upholstery, accent, and part values. **Save** asks for a
 configuration name and updates that entry. **Save as** asks for a name and creates
 a separate copy; subsequent saves update the copy. Canceling the name prompt
@@ -124,46 +124,44 @@ migrated against the catalogue. Unknown explicit IDs are not silently remapped.
 This metadata is the foundation for future Minecraft package exports, not a
 JAR exporter by itself. The experimental bike page is separate from this catalogue.
 
-## Experimental Minecraft 1.12.2 JAR export
+## Minecraft 1.12.2 JAR export
 
-This proof of concept is intentionally limited to a **saved Heavorum Crew Cab
-Dually** configuration. Open My Configurations and click **Test Minecraft JAR
-(1.12.2)** on its card. The browser generates an independent JAR locally,
-including a 512×512 vehicle texture, a transparent 128×128 inventory icon
-rendered from the saved model, skin definition, pack metadata and a Java 8
-Forge loader. No upload or server-side build is needed. The generated icon uses the supplied Trin logo
-overlay and hard-edged vehicle pixels (alpha 0 or 255); the logo retains its
-intentional semitransparent border, matching the original factory icons.
+Open **My Garage** and click **Export My Garage** to create one ready-to-use
+Minecraft content pack, or **Export Minecraft JAR (1.12.2)** on a supported
+vehicle card to generate a single-vehicle pack. All 51 mapped Trin vehicles
+are supported; the deprecated Footpather V3 and Ropy 2 door are unmapped.
+The browser renders branded 128×128 inventory icons, preserves the saved
+vehicle textures at their verified native dimensions, and groups skins by
+their target vehicle definition. No upload or server-side build is needed.
 
-Test in a disposable Minecraft 1.12.2 instance with Forge, Immersive Vehicles
-24.0.0 or later, Trin Civil Pack V3/V4 and Trin Part Pack. Put the JAR in the
-mods folder on both server and client if testing multiplayer. In creative mode,
-look under the Trin Civil Pack for the Heavorum named after your configuration.
-Confirm the item icon, placement, exterior texture, and that original skins
-still work. Re-exporting the same saved configuration retains the pack identity; replace
-its old JAR rather than installing both. The item identity follows the selected
-finishes, so changing them changes the registered item ID.
+The garage export shows progress and lists skipped configurations (unsupported
+models, missing textures, duplicate item IDs, or rendering errors). It exports
+all successfully prepared skins in one JAR. When several garage configurations
+have the same Minecraft item ID, the most recently added entry takes precedence.
+Re-exporting the garage from the same browser retains the pack ID and filename;
+replace the old JAR rather than installing both. Don't install single-vehicle
+exports alongside a garage JAR containing the same skins.
 
-The exported skin reuses the factory vehicle and references the original
-pack's assets. Only the Forge pack ID uses the configuration UUID. The skin ID
-uses the ordered exterior finish names joined by `and`, followed by `_` and the
-full interior name, e.g. `_glacierwhiteandruby_black` or `_pumpkin_gray`.
-Names are lowercase without punctuation/spaces; custom hex colors use `hexrrggbb`
-and custom wraps use their saved library name. Two exports (or existing skins)
-with the same model and finish IDs can conflict; install only one of them. Mechanical
-parts are unchanged. Gray seat tone and the factory Glacier White/Gray crafting
-recipe are placeholders; the actual saved 512×512 texture is preserved.
-The current prototype requires WebGL for its inventory icon and does not
-support other vehicles or Minecraft versions. In-game verification is pending.
+Test in Minecraft 1.12.2 with Forge, Immersive Vehicles 24.0.0 or later, Trin
+Civil Pack V3/V4 and Trin Part Pack. Put the JAR in the mods folder on both
+client and server if testing multiplayer. In creative mode the skins appear
+in the original vehicle pack tabs.
+
+The export uses each target definition's original model, factory part tones
+and a valid factory recipe as placeholders, documented in
+`minecraft_vehicle_export_data.js`. Accurate customized recipes and tones
+and mechanical equipment remain future work. The registered item name follows
+the ordered exterior finishes joined by `and` and the full interior name,
+e.g. `_glacierwhiteandruby_black` or `_pumpkin_gray`; the UUID identifies
+the Forge package only. The original single-vehicle Heavorum export was
+tested in-game; the multi-vehicle garage export still needs in-game validation.
 
 The empty Java loader source is in `scripts/forge1122/ForgePackLoader.java`.
 The browser embeds its Java 8 class bytes and substitutes the fixed-length
-UUID placeholder in the class name and annotation. It was compiled against
-the signature of Forge's Mod annotation; no stub annotation is bundled in
-the generated JAR. The export only writes ZIP entries and does not execute
-any Java code in the browser.
+UUID placeholder in the class name and annotation. No stub annotation is
+bundled in the generated JAR.
 
-Run automated checks (the optional path writes a synthetic test archive):
+Run automated checks:
 
 ```bash
 node scripts/test-inventory-icon.cjs
