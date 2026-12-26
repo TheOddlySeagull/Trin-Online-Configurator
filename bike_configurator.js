@@ -31,10 +31,13 @@ function pixels(image) {
     ctx.drawImage(image,0,0);
     return ctx.getImageData(0,0,image.width,image.height);
 }
-// Compare several official colour variants. Only changed, opaque pixels
-// belong to the inferred paint mask. White supplies the original shading.
+// Compare official colour variants using their shared differences from white.
+// Blue and green also modify unrelated basket/pedal pixels; only the
+// intersection of all reference variants identifies the actual frame paint.
+// White supplies the original shading and all non-paint details.
 function separatePaint(images) {
     const data = images.map(pixels);
+    if (data.length < 2) throw new Error('Bike paint mask needs reference variants');
     const white = data[0];
     if (data.some(d => d.width !== white.width || d.height !== white.height))
         throw new Error('Bike textures have mismatched dimensions');
@@ -43,7 +46,7 @@ function separatePaint(images) {
     for (let i=0;i<changed.length;i++) {
         const p=i*4;
         if (!white.data[p+3]) continue;
-        if (data.slice(1).some(d => d.data[p+3] &&
+        if (data.slice(1).every(d => d.data[p+3] &&
             Math.max(...[0,1,2].map(c=>Math.abs(d.data[p+c]-white.data[p+c])))>8)) {
             changed[i]=1;
             shades.push((white.data[p]+white.data[p+1]+white.data[p+2])/3);
