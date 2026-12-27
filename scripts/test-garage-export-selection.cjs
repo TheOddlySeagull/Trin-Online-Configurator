@@ -34,10 +34,11 @@ class Element {
 }
 
 (async () => {
-    const source = fs.readFileSync(path.join(__dirname, '../garage_export_selection.js'), 'utf8');
+    const source = fs.readFileSync(path.join(__dirname, '../garage_export_selection.js'), 'utf8')
+        .replace("import { minecraftVersions } from './minecraft_pack_export.js';", "const minecraftVersions = ['1.12.2', '1.16.5'];");
     const cardSource = fs.readFileSync(path.join(__dirname, '../configuration_saved.js'), 'utf8');
     assert.ok(!cardSource.includes('Export Minecraft JAR (1.12.2)'));
-    assert.match(cardSource, /downloadGarageMinecraftPack\(selected,/);
+    assert.match(cardSource, /downloadGarageMinecraftPack\(configurations, version,/);
     const {selectGarageVehicles} = await import('data:text/javascript;base64,' + Buffer.from(source).toString('base64'));
     global.document = {createElement: tag => new Element(tag), body: new Element('body')};
     const configs = [
@@ -50,7 +51,10 @@ class Element {
         const dialog = document.body.children.at(-1);
         assert.ok(dialog.open);
         assert.ok(dialog.className.split(' ').includes('trin-dialog'));
-        const [title, toolbar, list, actions] = dialog.children;
+        const [title, versionLabel, toolbar, list, actions] = dialog.children;
+        const [, version] = versionLabel.children;
+        assert.deepEqual(version.children.map(option => option.value), ['1.12.2', '1.16.5']);
+        assert.equal(version.value, '1.12.2');
         assert.equal(title.textContent, 'Export to Trin Pack');
         const [allLabel, count] = toolbar.children;
         const [selectAll] = allLabel.children;
@@ -59,7 +63,7 @@ class Element {
         assert.equal(cancel.className, 'sub-button');
         assert.ok(confirm.className.split(' ').includes('main-button'));
         const rows = list.children.filter(row => row.tagName === 'label');
-        return {result, dialog, list, rows, selectAll, count, cancel, confirm};
+        return {result, dialog, list, rows, selectAll, count, cancel, confirm, version};
     }
 
     let picker = open();
@@ -73,9 +77,16 @@ class Element {
     second.dispatch('change');
     assert.equal(picker.count.textContent,'2 / 3 selected');
     assert.ok(picker.selectAll.indeterminate);
+    picker.version.value = '1.16.5';
     picker.confirm.dispatch('click');
-    assert.deepEqual((await picker.result).map(c => c.id), ['a','c']);
+    const selected = await picker.result;
+    assert.equal(selected.version, '1.16.5');
+    assert.deepEqual(selected.configurations.map(c => c.id), ['a','c']);
     assert.equal(document.body.children.length,0);
+
+    picker = open();
+    picker.confirm.dispatch('click');
+    assert.equal((await picker.result).version, '1.12.2');
 
     picker = open();
     assert.ok(picker.rows.every(row => row.children[0].checked));

@@ -83,15 +83,23 @@ function readZip(bytes) {
     const {estimateWrapDyes, formatWrapDyes} = await import(dyeURL);
     const src = fs.readFileSync(path.join(__dirname, '../minecraft_pack_export.js'), 'utf8')
         .replace('./minecraft_vehicle_export_data.js', metadataURL).replace('./minecraft_material_export_data.js', materialURL).replace('./wrap_dye_palette.js', dyeURL);
-    const {buildTestPack, createTestPackFiles, isTestExportVehicle, getSkinSubName, createGaragePackFiles, buildGaragePack, planGarageExport, getExportMetadata, getInteriorPartTones, getInteriorMaterialLists, getCraftingMaterials, collectMissingWrapRolls} =
+    const {isExportVehicle, getSkinSubName, createGaragePackFiles, buildGaragePack, planGarageExport, getExportMetadata, getInteriorPartTones, getInteriorMaterialLists, getCraftingMaterials, collectMissingWrapRolls} =
         await import('data:text/javascript;base64,' + Buffer.from(src).toString('base64'));
+    const dictionary = JSON.parse(fs.readFileSync(path.join(__dirname, '../utils/minecraft_id_dictionary.json'), 'utf8'));
+    const legacy = '1.12.2', modern = '1.16.5';
+    const createTestPackFiles = (configuration, texture, icon, customWraps = [], wrapAssets = new Map()) => {
+        const {packID, files} = createGaragePackFiles([{configuration, texture, icon}], configuration.id, legacy, {customWraps, wrapAssets});
+        return {packID, files, subName: getSkinSubName(configuration, customWraps)};
+    };
+    const buildTestPack = (configuration, texture, icon) =>
+        buildGaragePack([{configuration, texture, icon}], configuration.id, legacy);
     const minecraft = {packID:'iv_tcp_v3_civil', systemName:'trin_heavorum_crewcab_dually'};
     const id = '12345678-1234-4234-8234-123456789abc';
     const configuration = {id, minecraft, name:'Custom Heavorum 紫', model:'Heavorum Crew Cab Dually', paint_layers:['Glacier White', 'Ruby'], interior:'Black', texture_url:'data:image/png;base64,abc'};
     const texture = png(512, [120,30,70,255]);
     const icon = png(128, [40,50,60,255]);
     const packID = 'trin_garage_' + id.replaceAll('-', '');
-    assert.ok(isTestExportVehicle(configuration));
+    assert.ok(isExportVehicle(configuration));
     assert.equal(getSkinSubName(configuration), '_glacierwhiteandruby_black');
     assert.equal(getSkinSubName({paint_layers:['Halloween Pumpkin'], interior:'Gray'}), '_pumpkin_gray');
     assert.equal(getSkinSubName({paint_layers:['Halloween Bloody Scales'], interior:'Black'}), '_bloodyscales_black');
@@ -110,7 +118,7 @@ function readZip(bytes) {
     assert.throws(() => buildTestPack(configuration, icon, icon), /512/);
     assert.throws(() => buildTestPack(configuration, texture, Buffer.from('not PNG')), /PNG/);
     const {filename, blob} = buildTestPack(configuration, texture, icon);
-    assert.equal(filename, packID + '-1.0.0.jar');
+    assert.equal(filename, 'My_Garage-' + packID + '-1.0.0.jar');
     const bytes = Buffer.from(await blob.arrayBuffer());
     const files = readZip(bytes);
     assert.equal(files.size, 8);
@@ -167,7 +175,7 @@ function readZip(bytes) {
         {configuration:keipan, texture:png(512,[20,30,40,255],256), icon},
         {configuration:bus, texture:png(1024,[40,20,30,255],512), icon},
     ];
-    const garage = buildGaragePack(entries, id);
+    const garage = buildGaragePack(entries, id, legacy);
     const allFiles = readZip(Buffer.from(await garage.blob.arrayBuffer()));
     assert.equal(allFiles.size, 16); // Five metadata, three skin definitions, eight PNGs.
     const garageMeta = JSON.parse(allFiles.get(assets + '/packdefinition.json'));
@@ -178,8 +186,8 @@ function readZip(bytes) {
     const busSkin = JSON.parse(allFiles.get(assets + '/jsondefs/skins/trin_transortus_crystal.json'));
     assert.equal(busSkin.definitions[0].modelName, 'trin_transortus');
     assert.deepEqual(busSkin.definitions[0].partTones, ['_gray','_8']);
-    assert.throws(() => createGaragePackFiles([...entries, entries[0]], id), /Duplicate/);
-    assert.throws(() => createGaragePackFiles([{configuration:keipan, texture, icon}], id), /512×256/);
+    assert.throws(() => createGaragePackFiles([...entries, entries[0]], id, legacy), /Duplicate/);
+    assert.throws(() => createGaragePackFiles([{configuration:keipan, texture, icon}], id, legacy), /512×256/);
     const interior = (systemName, color, packID = 'iv_tcp_v3_civil') => ({minecraft:{packID,systemName},interior:color});
     assert.deepEqual(getInteriorPartTones(interior('trin_heavorum_crewcab_dually','Tan')), ['_beige']);
     assert.ok(getInteriorMaterialLists(interior('trin_heavorum_crewcab_dually','Tan'))[0].includes('mts:iv_tpp.upholstery_pile_tan:0:3'));
@@ -252,8 +260,8 @@ function readZip(bytes) {
     const rolls = collectMissingWrapRolls(wrapEntries.map(e => e.configuration));
     assert.deepEqual(rolls.map(r => r.suffix), ['pumpkin','camoforest']);
     const wrapAssets = new Map(rolls.map(r => [r.suffix, {texture:png(128,[80,90,100,255]), icon:png(64,[80,90,100,255]), dyes:[0,2,2]}]));
-    assert.throws(() => buildGaragePack(wrapEntries,id), /Missing generated wrap-roll images/);
-    const archive = readZip(Buffer.from(await buildGaragePack(wrapEntries,id,[],wrapAssets).blob.arrayBuffer()));
+    assert.throws(() => buildGaragePack(wrapEntries,id,legacy), /Missing generated wrap-roll images/);
+    const archive = readZip(Buffer.from(await buildGaragePack(wrapEntries,id,legacy,{wrapAssets}).blob.arrayBuffer()));
     const rollSkin = JSON.parse(archive.get(assets + '/jsondefs/skins/wrap_roll.json'));
     assert.deepEqual(rollSkin.skin, {packID:'iv_tpp',systemName:'wrap_roll'});
     assert.deepEqual(rollSkin.definitions.map(d=>d.subName), ['_pumpkin','_camoforest']);
@@ -275,11 +283,98 @@ function readZip(bytes) {
     assert.deepEqual(getCraftingMaterials({...configuration,paint_layers:['#F2FAFF']}).lists[0][0], 'mts:iv_tpp.paint_bucket_glacierwhite:0:1');
     assert.equal(getCraftingMaterials({...configuration,paint_layers:[customSource]}, [{texture:customSource,name:'My Special Wrap'}]).rolls[0].suffix,'custommyspecialwrap');
     assert.equal(getCraftingMaterials({...configuration,paint_layers:['Carbon Fiber']}).rolls.length,0);
-    const fullGarage = buildGaragePack(wholeCatalogue,id);
+    const fullGarage = buildGaragePack(wholeCatalogue,id,legacy);
     const fullArchive = readZip(Buffer.from(await fullGarage.blob.arrayBuffer()));
     assert.equal(fullArchive.size, 5 + 51 * 3);
+    // Export both versions from the same garage. Only the loader, metadata
+    // and ingredient IDs differ; all skin/item IDs and PNGs stay byte-identical.
+    assert.throws(() => buildGaragePack(wrapEntries, id, modern, {wrapAssets}), /dictionary/);
+    assert.throws(() => buildGaragePack(wrapEntries, id, '1.20.1', {wrapAssets, dictionary}), /Unsupported Minecraft version/);
+    const modernPack = buildGaragePack(wrapEntries, id, modern, {wrapAssets, dictionary});
+    assert.equal(modernPack.filename, 'My_Garage-' + packID + '-1.0.0-1.16.5.jar');
+    const modernBytes = Buffer.from(await modernPack.blob.arrayBuffer());
+    const modernArchive = readZip(modernBytes);
+    assert.equal(modernArchive.size, archive.size);
+    assert.ok(!modernArchive.has('mcmod.info'));
+    assert.equal(JSON.parse(modernArchive.get('pack.mcmeta')).pack.pack_format, 6);
+    const toml = modernArchive.get('META-INF/mods.toml').toString();
+    assert.match(toml, /modLoader="javafml"/);
+    assert.match(toml, /loaderVersion="\[36,\)"/);
+    assert.ok(toml.includes('modId="' + packID + '"'));
+    assert.ok(toml.includes('modId="minecraft"\nmandatory=true\nversionRange="[1.16.5]"'));
+    assert.ok(toml.includes('modId="mts"\nmandatory=true\nversionRange="[24.0.0,)"'));
+    assert.ok(toml.includes('modId="iv_tpp"'));
+    assert.ok(toml.includes('modId="iv_tcp_v3_civil"'));
+    assert.ok(!toml.includes('modId="iv_tdp_misc"'));
+    const stone = {...configuration, paint_layers:['Black Marble']};
+    const stoneArchive = new Map(createGaragePackFiles([{configuration:stone,texture,icon}],id,modern,{dictionary}).files);
+    assert.ok(Buffer.from(stoneArchive.get('META-INF/mods.toml')).toString().includes('modId="iv_tdp_misc"'));
+    const modernSkin = JSON.parse(modernArchive.get(assets + '/jsondefs/skins/wrap_roll.json'));
+    assert.deepEqual(modernSkin.definitions[0].extraMaterialLists, [['minecraft:pumpkin:0:1','minecraft:black_dye:0:1','minecraft:vine:0:1']]);
+    assert.deepEqual(modernSkin.definitions[1].extraMaterialLists, [['minecraft:black_dye:0:1','minecraft:green_dye:0:2']]);
+    for (const [file, bytes] of archive) {
+        if (file.endsWith('.png')) assert.deepEqual(modernArchive.get(file), bytes);
+        if (file.startsWith('assets/') && file.endsWith('.json') && !file.endsWith('/wrap_roll.json')) {
+            assert.deepEqual(modernArchive.get(file), bytes);
+        }
+    }
+    for (let dye = 0; dye < 16; dye++) {
+        const fixture = new Map(wrapAssets);
+        fixture.set('camoforest', {...fixture.get('camoforest'), dyes:[dye,dye,dye]});
+        const files = new Map(createGaragePackFiles(wrapEntries,id,modern,{wrapAssets:fixture,dictionary}).files);
+        const roll = JSON.parse(Buffer.from(files.get(assets + '/jsondefs/skins/wrap_roll.json')));
+        assert.deepEqual(roll.definitions[1].extraMaterialLists, [[dictionary.replacements['minecraft:dye:' + dye + ':'] + '3']]);
+    }
+    const incompleteDictionary = {...dictionary, replacements:{...dictionary.replacements}};
+    delete incompleteDictionary.replacements['minecraft:dye:0:'];
+    assert.throws(() => buildGaragePack(wrapEntries,id,modern,{wrapAssets,dictionary:incompleteDictionary}), /Missing modern dye mapping/);
+    const modernLoader = modernArchive.get(packID + '/ForgePackLoader.class');
+    assert.equal(modernLoader.readUInt32BE(0), 0xcafebabe);
+    assert.equal(modernLoader.readUInt16BE(6), 52);
+    assert.ok(modernLoader.includes(Buffer.from(packID + '/ForgePackLoader')));
+    assert.ok(modernLoader.includes(Buffer.from('Lnet/minecraftforge/fml/common/Mod;')));
+    assert.ok(modernLoader.includes(Buffer.from('value')));
+    assert.ok(!modernLoader.includes(Buffer.from('modid')));
+    assert.ok(!modernLoader.includes(Buffer.from('trin_garage_' + '0'.repeat(32))));
+    // Independently decode the constant pool and class-level annotation.
+    let cursor = 10;
+    const pool = [null];
+    for (let i = 1; i < modernLoader.readUInt16BE(8); i++) {
+        const tag = modernLoader[cursor++];
+        if (tag === 1) {
+            const size = modernLoader.readUInt16BE(cursor); cursor += 2;
+            pool.push(modernLoader.toString('utf8', cursor, cursor + size)); cursor += size;
+        } else {
+            assert.ok([7,10,12].includes(tag));
+            cursor += tag === 7 ? 2 : 4;
+            pool.push(null);
+        }
+    }
+    cursor += 6;
+    assert.equal(modernLoader.readUInt16BE(cursor), 0); cursor += 2; // Interfaces
+    assert.equal(modernLoader.readUInt16BE(cursor), 0); cursor += 2; // Fields
+    assert.equal(modernLoader.readUInt16BE(cursor), 1); cursor += 2; // Constructor
+    cursor += 6;
+    const methodAttributes = modernLoader.readUInt16BE(cursor); cursor += 2;
+    for (let i = 0; i < methodAttributes; i++) {
+        const len = modernLoader.readUInt32BE(cursor + 2); cursor += 6 + len;
+    }
+    assert.equal(modernLoader.readUInt16BE(cursor), 1); cursor += 2;
+    assert.equal(pool[modernLoader.readUInt16BE(cursor)], 'RuntimeVisibleAnnotations'); cursor += 6;
+    assert.equal(modernLoader.readUInt16BE(cursor), 1); cursor += 2;
+    assert.equal(pool[modernLoader.readUInt16BE(cursor)], 'Lnet/minecraftforge/fml/common/Mod;'); cursor += 2;
+    assert.equal(modernLoader.readUInt16BE(cursor), 1); cursor += 2;
+    assert.equal(pool[modernLoader.readUInt16BE(cursor)], 'value'); cursor += 2;
+    assert.equal(modernLoader.toString('ascii', cursor, cursor + 1), 's'); cursor++;
+    assert.equal(pool[modernLoader.readUInt16BE(cursor)], packID); cursor += 2;
+    assert.equal(cursor, modernLoader.length);
+    const modernFull = readZip(Buffer.from(await buildGaragePack(wholeCatalogue,id,modern,{dictionary}).blob.arrayBuffer()));
+    assert.equal(modernFull.size, fullArchive.size);
+    for (const pack of ['iv_tcp_v3_civil','iv_tcp_v3_utility','iv_tcp_v3_txs']) assert.ok(modernFull.get('META-INF/mods.toml').toString().includes('modId="' + pack + '"'));
+    for (const [file, bytes] of fullArchive) if (file.startsWith('assets/')) assert.deepEqual(modernFull.get(file), bytes);
+    if (process.argv[4]) fs.writeFileSync(process.argv[4], modernBytes);
     if (process.argv[3]) fs.writeFileSync(process.argv[3], Buffer.from(await fullGarage.blob.arrayBuffer()));
     // Optionally leave a unit-test JAR for JVM/ZIP-tool verification.
     if (process.argv[2]) fs.writeFileSync(process.argv[2], bytes);
-    console.log('PASS: JAR paths, ZIP central directory and CRCs, original PNG bytes, Java 8 loader, 51-vehicle multi-pack export, interior tone and material mapping, duplicate and unsupported handling');
+    console.log('PASS: both Minecraft versions, Forge metadata and Java 8 loaders, ZIP CRCs, identical PNGs/IDs, version-specific wrap dyes, 51-vehicle export, interior tones and materials, duplicates and unsupported versions');
 })().catch(error => { console.error(error); process.exitCode = 1; });

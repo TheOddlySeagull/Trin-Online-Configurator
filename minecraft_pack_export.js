@@ -1,4 +1,4 @@
-// Browser-side Minecraft Forge 1.12.2 / Immersive Vehicles skin pack exporter.
+// Browser-side Minecraft Forge 1.12.2 and 1.16.5 / Immersive Vehicles skin pack exporter.
 import { formatWrapDyes } from './wrap_dye_palette.js';
 import { vehicleExportMetadata } from './minecraft_vehicle_export_data.js';
 import { paintBuckets, woodPanels, stoneSlabs, registeredWrapRolls, factoryWrapNames } from './minecraft_material_export_data.js';
@@ -15,14 +15,66 @@ export function isExportVehicle(model) {
     return Boolean(getExportMetadata(model));
 }
 
-// Keep the original API available for the single-vehicle regression tests.
-export const isTestExportVehicle = isExportVehicle;
-
 const encoder = new TextEncoder();
 const templateID = 'trin_garage_' + '0'.repeat(32);
 // Java 8 class compiled from scripts/forge1122/ForgePackLoader.java.
 // It contains only an empty constructor and the Forge @Mod annotation.
-const loaderTemplate = 'yv66vgAAADQAFgoAAgADBwAEDAAFAAYBABBqYXZhL2xhbmcvT2JqZWN0AQAGPGluaXQ+AQADKClWBwAIAQA8dHJpbl9nYXJhZ2VfMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAvRm9yZ2VQYWNrTG9hZGVyAQAEQ29kZQEAGVJ1bnRpbWVWaXNpYmxlQW5ub3RhdGlvbnMBACNMbmV0L21pbmVjcmFmdGZvcmdlL2ZtbC9jb21tb24vTW9kOwEABW1vZGlkAQAsdHJpbl9nYXJhZ2VfMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDABAARuYW1lAQAXVHJpbiBHYXJhZ2UgVGVzdCBFeHBvcnQBAAd2ZXJzaW9uAQAFMS4wLjABAAxkZXBlbmRlbmNpZXMBAExyZXF1aXJlZC1hZnRlcjptdHNAWzI0LjAuMCwpO3JlcXVpcmVkLWFmdGVyOml2X3RjcF92MztyZXF1aXJlZC1hZnRlcjppdl90cHA7AQAZYWNjZXB0ZWRNaW5lY3JhZnRWZXJzaW9ucwEACFsxLjEyLjJdACEABwACAAAAAAABAAEABQAGAAEACQAAABEAAQABAAAABSq3AAGxAAAAAAABAAoAAAAfAAEACwAFAAxzAA0ADnMADwAQcwARABJzABMAFHMAFQ==';
+const loaderTemplate1122 = 'yv66vgAAADQAFgoAAgADBwAEDAAFAAYBABBqYXZhL2xhbmcvT2JqZWN0AQAGPGluaXQ+AQADKClWBwAIAQA8dHJpbl9nYXJhZ2VfMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAvRm9yZ2VQYWNrTG9hZGVyAQAEQ29kZQEAGVJ1bnRpbWVWaXNpYmxlQW5ub3RhdGlvbnMBACNMbmV0L21pbmVjcmFmdGZvcmdlL2ZtbC9jb21tb24vTW9kOwEABW1vZGlkAQAsdHJpbl9nYXJhZ2VfMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDABAARuYW1lAQAXVHJpbiBHYXJhZ2UgVGVzdCBFeHBvcnQBAAd2ZXJzaW9uAQAFMS4wLjABAAxkZXBlbmRlbmNpZXMBAExyZXF1aXJlZC1hZnRlcjptdHNAWzI0LjAuMCwpO3JlcXVpcmVkLWFmdGVyOml2X3RjcF92MztyZXF1aXJlZC1hZnRlcjppdl90cHA7AQAZYWNjZXB0ZWRNaW5lY3JhZnRWZXJzaW9ucwEACFsxLjEyLjJdACEABwACAAAAAAABAAEABQAGAAEACQAAABEAAQABAAAABSq3AAGxAAAAAAABAAoAAAAfAAEACwAFAAxzAA0ADnMADwAQcwARABJzABMAFHMAFQ==';
+
+// Java 8 classfile equivalent to scripts/forge1165/ForgePackLoader.java.
+// Forge 1.16 uses @Mod(value = packID); mods.toml declares the metadata.
+const loaderTemplate1165 = 'yv66vgAAADQADgoAAgADBwAEDAAFAAYBABBqYXZhL2xhbmcvT2JqZWN0AQAGPGluaXQ+AQADKClWBwAIAQA8dHJpbl9nYXJhZ2VfMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAvRm9yZ2VQYWNrTG9hZGVyAQAEQ29kZQEAGVJ1bnRpbWVWaXNpYmxlQW5ub3RhdGlvbnMBACNMbmV0L21pbmVjcmFmdGZvcmdlL2ZtbC9jb21tb24vTW9kOwEABXZhbHVlAQAsdHJpbl9nYXJhZ2VfMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAAIQAHAAIAAAAAAAEAAQAFAAYAAQAJAAAAEQABAAEAAAAFKrcAAbEAAAAAAAEACgAAAAsAAQALAAEADHMADQ==';
+
+export const minecraftVersions = Object.freeze(['1.12.2', '1.16.5']);
+
+function validateMinecraftVersion(version) {
+    if (!minecraftVersions.includes(version)) throw new Error('Unsupported Minecraft version: ' + version);
+}
+
+// The dictionary is loaded from the pinned Trin-Pack-Utils submodule.
+// Only ingredient strings are converted; quantities, skin IDs and assets stay identical.
+function convertMaterialLists(lists, dictionary) {
+    const replacements = dictionary.replacements;
+    return lists.map(list => list.map(material => {
+        for (const [source, target] of Object.entries(replacements)) {
+            if (material.startsWith(source)) return target + material.slice(source.length);
+        }
+        if (material.startsWith('minecraft:dye:')) throw new Error('Missing modern dye mapping: ' + material);
+        return material;
+    }));
+}
+
+function validateDictionary(dictionary) {
+    if (!dictionary || !dictionary.replacements || !Object.keys(dictionary.replacements).length ||
+        !Object.entries(dictionary.replacements).every(([source, target]) =>
+            source.endsWith(':') && typeof target === 'string' && target.endsWith(':'))) {
+        throw new Error('Invalid or missing Trin-Pack-Utils Minecraft ID dictionary.');
+    }
+}
+
+function forge1165Metadata(packID, entries, groups) {
+    // The namespaces are declared as Forge mod IDs by Civil Pack V3/V4.
+    const dependencies = new Map([
+        ['forge', '[36,)'], ['minecraft', '[1.16.5]'], ['mts', '[24.0.0,)'],
+        ['iv_tpp', '[2.29.0,)'],
+    ]);
+    for (const group of groups.values()) if (!dependencies.has(group.skin.packID)) dependencies.set(group.skin.packID, '[0,)');
+    if ([...groups.values()].some(group => group.definitions.some(definition =>
+        definition.extraMaterialLists.some(list => list.some(item => item.startsWith('mts:iv_tdp_misc.')))))) {
+        dependencies.set('iv_tdp_misc', '[0,)');
+    }
+    const header = [
+        'modLoader="javafml"', 'loaderVersion="[36,)"', 'license="All rights reserved"', '',
+        '[[mods]]', 'modId="' + packID + '"', 'version="1.0.0"', 'displayName="My Garage"',
+        'description="Trin Garage: ' + entries.length + ' customized vehicle skin(s)"', '',
+    ];
+    return encoder.encode([...header, ...[...dependencies].flatMap(([modId, range]) => [
+        '[[dependencies.' + packID + ']]', 'modId="' + modId + '"', 'mandatory=true',
+        'versionRange="' + range + '"', 'ordering="' + (modId === 'forge' || modId === 'minecraft' ? 'NONE' : 'AFTER') + '"',
+        'side="BOTH"', '',
+    ])].join('\n'));
+}
+
 
 function packUUID(id) {
     if (typeof id !== 'string' || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(id)) {
@@ -203,9 +255,10 @@ export function collectMissingWrapRolls(configurations, customWraps = []) {
     return [...rolls.values()];
 }
 
-export function createForgeLoader(packID) {
+export function createForgeLoader(packID, version) {
+    validateMinecraftVersion(version);
     if (!/^trin_garage_[a-f0-9]{32}$/.test(packID)) throw new Error('Invalid pack ID.');
-    const bytes = Uint8Array.from(atob(loaderTemplate), char => char.charCodeAt(0));
+    const bytes = Uint8Array.from(atob(version === "1.12.2" ? loaderTemplate1122 : loaderTemplate1165), char => char.charCodeAt(0));
     const find = encoder.encode(templateID);
     const replace = encoder.encode(packID);
     let count = 0;
@@ -270,7 +323,10 @@ export function planGarageExport(configurations, customWraps = []) {
 
 // Paths mirror the Gramados Expansion Pack: skin JSON belongs to the new
 // pack, but the texture and icon use the original vehicle's resource namespace.
-export function createGaragePackFiles(entries, id, customWraps = [], packName = 'My Garage', wrapAssets = new Map()) {
+export function createGaragePackFiles(entries, id, version, {customWraps = [], wrapAssets = new Map(), dictionary} = {}) {
+    validateMinecraftVersion(version);
+    if (version === '1.16.5') validateDictionary(dictionary);
+    const packName = 'My Garage';
     if (!entries.length) throw new Error('No vehicles to export.');
     const packID = 'trin_garage_' + packUUID(id);
     const packAssets = 'assets/' + packID;
@@ -327,12 +383,23 @@ export function createGaragePackFiles(entries, id, customWraps = [], packName = 
         dependencies.add('iv_tpp');
     }
 
+    // 1.16.5 uses flattened vanilla ingredient IDs but the same IV skins and PNG paths.
+    if (version === '1.16.5') {
+        for (const group of groups.values()) {
+            for (const definition of group.definitions) {
+                definition.extraMaterialLists = convertMaterialLists(definition.extraMaterialLists, dictionary);
+            }
+        }
+    }
+
     const files = [
         ['META-INF/MANIFEST.MF', encoder.encode('Manifest-Version: 1.0\r\n\r\n')],
-        [packID + '/ForgePackLoader.class', createForgeLoader(packID)],
-        ['pack.mcmeta', json({ pack: { description: 'Trin Garage Resources', pack_format: 3 } })],
-        ['mcmod.info', json([{modid: packID, name: packName, version: '1.0.0', mcversion: '1.12.2',
-            description: 'Trin Garage: ' + entries.length + ' customized vehicle skin(s)'}])],
+        [packID + '/ForgePackLoader.class', createForgeLoader(packID, version)],
+        ['pack.mcmeta', json({ pack: { description: 'Trin Garage Resources', pack_format: version === '1.12.2' ? 3 : 6 } })],
+        version === '1.12.2'
+            ? ['mcmod.info', json([{modid: packID, name: packName, version: '1.0.0', mcversion: version,
+                description: 'Trin Garage: ' + entries.length + ' customized vehicle skin(s)'}])]
+            : ['META-INF/mods.toml', forge1165Metadata(packID, entries, groups)],
         [packAssets + '/packdefinition.json', json({ packID, packName, fileStructure: 0, dependents: [...dependencies] })],
     ];
 
@@ -347,12 +414,6 @@ export function createGaragePackFiles(entries, id, customWraps = [], packName = 
     }
     files.push(...resources);
     return {packID, files};
-}
-
-export function createTestPackFiles(configuration, texture, icon, customWraps = [], wrapAssets = new Map()) {
-    const {packID, files} = createGaragePackFiles([{configuration, texture, icon}], configuration.id, customWraps,
-        configuration.name || configuration.model || 'Trin Garage', wrapAssets);
-    return {packID, subName: getSkinSubName(configuration, customWraps), files};
 }
 
 const crcTable = Uint32Array.from({length: 256}, (_, index) => {
@@ -418,12 +479,9 @@ export function createJar(files) {
     return new Blob([...chunks, ...directory, end], {type: 'application/java-archive'});
 }
 
-export function buildTestPack(configuration, texture, icon, customWraps = [], wrapAssets = new Map()) {
-    const {packID, files} = createTestPackFiles(configuration, texture, icon, customWraps, wrapAssets);
-    return { filename: packID + '-1.0.0.jar', blob: createJar(files) };
-}
-
-export function buildGaragePack(entries, id, customWraps = [], wrapAssets = new Map()) {
-    const {packID, files} = createGaragePackFiles(entries, id, customWraps, 'My Garage', wrapAssets);
-    return { filename: 'My_Garage-' + packID + '-1.0.0.jar', blob: createJar(files) };
+export function buildGaragePack(entries, id, version, options) {
+    const {packID, files} = createGaragePackFiles(entries, id, version, options);
+    // Keep the installed 1.12.2 filename unchanged; distinguish the modern archive.
+    const versionSuffix = version === '1.16.5' ? '-1.16.5' : '';
+    return { filename: 'My_Garage-' + packID + '-1.0.0' + versionSuffix + '.jar', blob: createJar(files) };
 }

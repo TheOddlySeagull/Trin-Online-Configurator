@@ -1,3 +1,5 @@
+import { minecraftVersions } from './minecraft_pack_export.js';
+
 // Take a snapshot of the garage when opening the picker. Return the selected
 // configurations in storage order so the exporter's newest-wins rule is intact.
 export function selectGarageVehicles(configurations, isSupported = () => true) {
@@ -9,6 +11,21 @@ export function selectGarageVehicles(configurations, isSupported = () => true) {
         const title = document.createElement('h2');
         title.id = 'garage-export-title';
         title.textContent = 'Export to Trin Pack';
+
+        const versionLabel = document.createElement('label');
+        versionLabel.className = 'garage-export-version';
+        const versionText = document.createElement('span');
+        versionText.textContent = 'Minecraft version';
+        const version = document.createElement('select');
+        version.id = 'garage-export-version';
+        for (const target of minecraftVersions) {
+            const option = document.createElement('option');
+            option.value = target;
+            option.textContent = target + ' (Forge)';
+            version.append(option);
+        }
+        version.value = minecraftVersions[0];
+        versionLabel.append(versionText, version);
 
         const toolbar = document.createElement('div');
         toolbar.className = 'garage-export-selection-toolbar';
@@ -85,7 +102,7 @@ export function selectGarageVehicles(configurations, isSupported = () => true) {
         let selected = null;
         confirm.addEventListener('click', () => {
             if (confirm.disabled) return;
-            selected = choices.filter(choice => choice.checkbox.checked).map(choice => choice.configuration);
+            selected = {version: version.value, configurations: choices.filter(choice => choice.checkbox.checked).map(choice => choice.configuration)};
             dialog.close();
         });
         // Esc and Cancel both resolve null; no download or saved-data changes.
@@ -97,7 +114,7 @@ export function selectGarageVehicles(configurations, isSupported = () => true) {
         const note = document.createElement('p');
         note.className = 'garage-export-replacement-note';
         note.textContent = 'This replaces your previous garage pack. Keep vehicles already in use selected.';
-        dialog.append(title, toolbar, list, actions, note);
+        dialog.append(title, versionLabel, toolbar, list, actions, note);
         document.body.append(dialog);
         updateSelection();
         dialog.showModal();
