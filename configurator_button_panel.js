@@ -144,7 +144,7 @@ export function createButtonPanelDiv(model) {
   function openSaveDialog(saveAs) {
     if (document.querySelector(".configuration-save-dialog")) return;
     const dialog = document.createElement("dialog");
-    dialog.className = "configuration-save-dialog";
+    dialog.className = "trin-dialog configuration-save-dialog";
     dialog.setAttribute("aria-labelledby", "configuration-save-title");
     const form = document.createElement("form");
     const title = document.createElement("h2");
@@ -162,7 +162,7 @@ export function createButtonPanelDiv(model) {
     errorMessage.className = "configuration-save-error";
     errorMessage.setAttribute("role", "alert");
     const actions = document.createElement("div");
-    actions.className = "configuration-save-actions";
+    actions.className = "trin-dialog-actions configuration-save-actions";
     const cancel = document.createElement("button");
     cancel.type = "button";
     cancel.className = "sub-button";

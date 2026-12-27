@@ -1,4 +1,4 @@
-import { factoryWoods, get_texture, get_interior_texture_type, get_body_texture_type, trinCarModels, get_full_interior_textile } from './data.js';
+import { factoryWoods, get_texture, get_interior_texture_type, get_body_texture_type, get_vehicle_model, get_full_interior_textile } from './data.js';
 
 /*
 ######################################################################
@@ -70,6 +70,7 @@ export function calculatePrice(configuration) {
 // Create the global object that will contain the current configuration
 export const current_configured_model = {
     model: null,
+    minecraft: null,
     base_price: null,
     paint_layers: ["Glacier White"],
     paint_price: [0],
@@ -89,6 +90,7 @@ export function resetCurrentModel(model) {
     delete current_configured_model.name;
     // Update the current model in the local storage
     current_configured_model.model = model.variant;
+    current_configured_model.minecraft = model.minecraft ? { ...model.minecraft } : null;
     current_configured_model.base_price = model.base_price;
     current_configured_model.paint_layers = ["Glacier White"];
     current_configured_model.paint_price = [0];
@@ -126,10 +128,23 @@ export function resetCurrentModel(model) {
 
 export var editing_configuration_id = null;
 
+// Enrich old saves/imports from the catalogue without guessing unknown IDs.
+function migrate_vehicle_identity(configuration) {
+    const model = get_vehicle_model(configuration);
+    if (!model) return false;
+    const minecraft = model.minecraft ? { ...model.minecraft } : null;
+    if (configuration.model === model.variant &&
+        JSON.stringify(configuration.minecraft) === JSON.stringify(minecraft)) return false;
+    configuration.model = model.variant;
+    configuration.minecraft = minecraft;
+    return true;
+}
+
 export function get_saved_configurations() {
     const configurations = JSON.parse(localStorage.getItem('saved_configurations')) || [];
     let changed = false;
     for (const configuration of configurations) {
+        if (migrate_vehicle_identity(configuration)) changed = true;
         if (!configuration.id) {
             configuration.id = crypto.randomUUID();
             changed = true;
@@ -142,6 +157,8 @@ export function get_saved_configurations() {
 export function load_saved_configuration(id) {
     const configuration = get_saved_configurations().find(configuration => configuration.id === id);
     if (!configuration) throw new Error('This configuration no longer exists.');
+    // Clear the previous identity even if an old or unknown save has none.
+    delete current_configured_model.minecraft;
     Object.assign(current_configured_model, JSON.parse(JSON.stringify(configuration)));
     editing_configuration_id = id;
     return configuration;
@@ -173,6 +190,7 @@ export function save_new_configuration(config_to_save = current_configured_model
     const configurations = get_saved_configurations();
     const configuration = JSON.parse(JSON.stringify(config_to_save));
     configuration.id = crypto.randomUUID();
+    migrate_vehicle_identity(configuration);
     configuration.name = configuration.name || configuration.model;
     configurations.push(configuration);
     localStorage.setItem('saved_configurations', JSON.stringify(configurations));
@@ -193,7 +211,5 @@ export function delete_saved_configuration(configuration) {
 // Function to get the full model object from the model name
 export function get_current_full_model() {
 
-    const TrinModel = trinCarModels.find((TrinModel) => TrinModel.variant == current_configured_model.model);
-
-    return TrinModel;
+    return get_vehicle_model(current_configured_model);
 }

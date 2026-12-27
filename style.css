@@ -1186,8 +1186,8 @@ Custom Tiled Upload Styles
     background-size: cover;
     background-repeat: repeat;
 }
-/* In-page configuration naming dialog */
-.configuration-save-dialog {
+/* Shared Trin modal shell (save configuration, garage export). */
+.trin-dialog {
     box-sizing: border-box;
     width: min(440px, calc(100vw - 32px));
     padding: 24px;
@@ -1197,10 +1197,16 @@ Custom Tiled Upload Styles
     color: #99ffff;
     box-shadow: 0 12px 40px #0009;
     font-family: Arial, sans-serif;
+    max-height: calc(100% - 24px);
 }
-.configuration-save-dialog::backdrop { background: #000a; }
+.trin-dialog::backdrop { background: #000a; }
+.trin-dialog h2 { margin: 0; text-shadow: 2px 2px #000; }
+.trin-dialog-actions { display: flex; justify-content: flex-end; gap: 12px; }
+.trin-dialog-actions .sub-button { width: auto; margin: 0; }
+.trin-dialog button:disabled { opacity: .6; cursor: not-allowed; }
+
+/* In-page configuration naming dialog */
 .configuration-save-dialog form { display: flex; flex-direction: column; gap: 16px; }
-.configuration-save-dialog h2 { margin: 0; text-shadow: 2px 2px #000; }
 .configuration-save-dialog input {
     box-sizing: border-box;
     width: 100%;
@@ -1212,9 +1218,7 @@ Custom Tiled Upload Styles
     font: inherit;
 }
 .configuration-save-dialog input:focus-visible { outline: 2px solid #99ffff; outline-offset: 3px; }
-.configuration-save-actions { display: flex; justify-content: flex-end; gap: 12px; }
-.configuration-save-actions .sub-button { width: auto; margin: 0; }
-.configuration-save-dialog button:disabled { opacity: .6; cursor: wait; }
+.configuration-save-dialog button:disabled { cursor: wait; }
 .configuration-save-error { color: #ffbaba; margin: 0; }
 .configuration-save-error:empty { display: none; }
 .configuration-save-status { color: #99ffff; padding: 0 10px; overflow-wrap: anywhere; }
@@ -1245,4 +1249,136 @@ Custom Tiled Upload Styles
 .saved-configuration-card-renderer .configurator-central-model-render-panel {
     width: 100%;
     height: 100%;
+}
+
+/* Garage-wide actions and export progress */
+.garage-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 12px;
+}
+.garage-toolbar .saved-configuration-card-button {
+    flex: 1 1 230px;
+    width: auto;
+    margin: 0;
+}
+.garage-export-status {
+    flex-basis: 100%;
+    overflow-wrap: anywhere;
+}
+.garage-export-status:empty {
+    display: none;
+}
+
+/* Compact Minecraft package selection: shared Trin modal and button styles. */
+.garage-export-dialog {
+    width: min(460px, calc(100vw - 24px));
+    padding: 16px;
+    line-height: 1.35;
+}
+.garage-export-dialog h2 {
+    margin: 0 0 12px;
+    padding: 9px 10px;
+    background: #303030 url("./img/background_trin_modelcard_title.png") repeat;
+    background-size: 64px;
+    border: 2px solid #000;
+    font-size: 20px;
+    text-align: center;
+}
+.garage-export-selection-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 14px;
+    padding: 0 2px 8px;
+    text-shadow: 1px 1px #000;
+}
+.garage-export-selection-toolbar label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: bold;
+    cursor: pointer;
+}
+.garage-export-checklist {
+    max-height: min(48vh, 360px);
+    overflow: auto;
+    border: 2px solid #000;
+    background: #282828;
+    overscroll-behavior: contain;
+    scrollbar-color: #777 #252525;
+}
+.garage-export-checklist > p {
+    margin: 12px;
+}
+.garage-export-choice {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-bottom: 1px solid #515151;
+    background: #333;
+    cursor: pointer;
+}
+.garage-export-choice:nth-child(even) {
+    background: #3a3a3a;
+}
+.garage-export-choice:last-child {
+    border-bottom: 0;
+}
+.garage-export-choice:hover,
+.garage-export-choice:focus-within {
+    background: #414f50;
+}
+.garage-export-dialog input[type="checkbox"] {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    color-scheme: dark;
+    accent-color: #99ffff;
+    cursor: pointer;
+}
+.garage-export-dialog input[type="checkbox"]:focus-visible,
+.garage-export-dialog button:focus-visible {
+    outline: 2px solid #99ffff;
+    outline-offset: 3px;
+}
+.garage-export-choice-text {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    overflow-wrap: anywhere;
+}
+.garage-export-choice-text strong {
+    color: #99ffff;
+    font-size: 14px;
+    text-shadow: 1px 1px #000;
+}
+.garage-export-choice-text small {
+    color: #dedede;
+    font-size: 12px;
+}
+.garage-export-choice-text .garage-export-unsupported {
+    color: #ffd39d;
+}
+.garage-export-dialog-actions {
+    flex-wrap: wrap;
+    margin-top: 14px;
+}
+.garage-export-dialog-actions button {
+    min-width: 90px;
+    padding: 7px 12px;
+    font-size: 14px;
+}
+.garage-export-dialog-actions .garage-export-confirm {
+    border: 1px solid #99ffff;
+}
+.garage-export-replacement-note {
+    margin: 10px 0 0;
+    font-size: 12px;
+    color: #dedede;
 }

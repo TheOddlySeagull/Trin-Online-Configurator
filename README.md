@@ -63,7 +63,7 @@ node scripts/test-custom-wraps.cjs
 ```
 
 ## Editing saved configurations
-Use **Edit** on a card in My Configurations to reopen its vehicle with its saved
+Use **Edit** on a card in My Garage to reopen its vehicle with its saved
 texture, paint layers, upholstery, accent, and part values. **Save** asks for a
 configuration name and updates that entry. **Save as** asks for a name and creates
 a separate copy; subsequent saves update the copy. Canceling the name prompt
@@ -103,3 +103,119 @@ palette file when exporting `data.js` values.
 Open `bike_configurator.html` through the local HTTP server. The preview loads the pinned upstream IVV OBJ and five original PNG variants directly from GitHub, with credit to HashimIsaPotato. An intersection of pixel differences across the four coloured references isolates the paintable area at runtime (1,062 pixels in the pinned IVV textures); white texture luminance supplies approximate shading. Factory paint, wraps, wood and custom solid colours are available. Download exports the composed 128×128 texture. The mask and shading need visual review before using any exported texture in Minecraft. No bike price, engine, upholstery or saved car configuration is changed. Internet access to GitHub and the Three.js CDN is needed.
 
 Run `node scripts/test-bike-paint-mask.cjs` to check that variant-only basket and pedal changes are excluded from the paint mask.
+
+## Minecraft vehicle identity
+
+Every catalogue entry explicitly declares `minecraft: { packID, systemName }`,
+using the pack namespace and vehicle JSON filename (without the extension).
+Where the current Civil Pack V3/V4 offers several trim definitions and the
+configurator does not distinguish them, the highest available trim is the
+target: Substantial or Comfort (civil), and TQ3 (utility). Ropy and Ropy Nova,
+as well as Keipan and Keipan Cross, retain their separate Root and Comfort
+definitions. Former Root/TQ1 references from the initial export branch resolve
+to the new defaults where there is no distinct catalogue variant.
+The deprecated Footpather V3 and Ropy 2 door have no matching current vehicle
+JSON, so their mapping is deliberately null. They remain configurable.
+
+New model links use `packID:systemName` when available. Legacy variant-name links
+still work. Saved configurations retain the display name for compatibility and
+store the Minecraft identity separately; old saves and imported JSON are
+migrated against the catalogue. Unknown explicit IDs are not silently remapped.
+This metadata is the foundation for future Minecraft package exports, not a
+JAR exporter by itself. The experimental bike page is separate from this catalogue.
+
+## Minecraft 1.12.2 JAR export
+
+Open **My Garage** and click **Export to Trin Pack** to open a compact
+checklist of your saved vehicles. All vehicles are selected by default;
+deselect any you do not want to include, then confirm to create one ready-to-use
+Minecraft content pack. Select just one vehicle for a single-vehicle pack.
+All 51 mapped Trin vehicles
+are supported; the deprecated Footpather V3 and Ropy 2 door are unmapped.
+The browser renders branded 128×128 inventory icons, preserves the saved
+vehicle textures at their verified native dimensions, and groups skins by
+their target vehicle definition. No upload or server-side build is needed.
+
+The garage export shows progress and lists skipped configurations (unsupported
+models, missing textures, duplicate item IDs, or rendering errors). It exports
+all successfully prepared skins in one JAR. When several garage configurations
+have the same Minecraft item ID, the most recently added entry takes precedence.
+Re-exporting from the same browser retains the pack ID and filename, even if
+you choose a different subset of vehicles; replace the old JAR rather than
+installing both. Do not remove previously used skins from an installed pack
+without first accounting for vehicles using them in Minecraft.
+
+Test in Minecraft 1.12.2 with Forge, Immersive Vehicles 24.0.0 or later, Trin
+Civil Pack V3/V4 and Trin Part Pack. Put the JAR in the mods folder on both
+client and server if testing multiplayer. In creative mode the skins appear
+in the original vehicle pack tabs.
+
+The export uses each target definition's original model and its actual
+one-based interior tone slots, documented in `minecraft_vehicle_export_data.js`.
+All seven upholstery colors update compatible seat tones and the upholstery kit
+in the recipe. Current TPP main still uses `_beige` for Tan seats/vents; the
+upholstery kit is `_tan`. Switch the central `TAN_SEAT_TONE` mapping to `_tan`
+after the alias release. Gray & Blue uses `_grayblue`.
+
+Footpather dashboard slots use existing registered panel tones (Gray fallback
+for unavailable Black/Gray & Blue panels). The Special Six White console
+and Gray & Blue vents require the Parts Pack `fix/vehicle-tone-audit` branch. Transortus driver seats use upholstery tones; passenger seats
+use matching numbered patterns when available, otherwise retain the factory
+pattern. Trumon light tone indices remain unchanged. Econobox Hatchback, Sedan
+and Cabriolet require the Civil Pack seat-tone fix (branch
+`fix/vehicle-tone-audit`, which includes `fix/econobox-seat-tones`); earlier Civil Pack builds ignore their exported
+seat tone because the base slots have no toneIndex. Factory upholstery
+quantities remain unchanged except Bultizorg's existing White/Red quantity of
+five is retained; the three TXS definitions without upholstery costs remain
+without one. Mechanical equipment remains future work. The registered item name follows
+the ordered exterior finishes joined by `and` and the full interior name,
+e.g. `_glacierwhiteandruby_black` or `_pumpkin_gray`; the UUID identifies
+the Forge package only. The original single-vehicle Heavorum export was
+tested in-game; the multi-vehicle garage export still needs in-game validation.
+
+### Exterior crafting and wrap rolls
+
+The exported recipe uses one paint bucket per distinct factory paint (Citrus
+uses the registered `citruslime` bucket), one matching wood panel pile per
+distinct wooden finish (two on the Heavorum), one stone slab per distinct
+stone finish, or one roll per distinct wrap. Interior accents add a separate
+matching material; Carbon Fiber uses the registered carbon fiber panels.
+Custom hexadecimal paints use the closest factory bucket by RGB distance but
+retain the exact saved color in the vehicle texture. Stone finishes require
+the Trin Decor Pack with its `iv_tdp_misc` stone slabs installed.
+
+`minecraft_material_export_data.js` lists the verified registered rolls
+(including Silver Edition's existing iron roll). When a new roll releases
+in TPP, add it to that registry: there is deliberately no dynamic detection
+of the Minecraft client's installed items. Other factory and named custom
+wraps produce extra skin definitions for `iv_tpp:wrap_roll`, using the actual
+TPP model and a coal/gold-derived material mask for its texture and item icon.
+Only rolls used by included vehicles are generated, once per roll ID for the
+entire package. The roll keeps TPP's base iron/paper recipe plus exactly
+three dye units estimated from the original wrap texture. The browser samples
+up to 128×128 pixels, matches each opaque or partially opaque pixel to the
+nearest Minecraft 1.12 dye in perceptual OKLab space, and apportions three
+units by relative color coverage. Repeated dyes are combined into one
+ingredient count; transparent pixels do not contribute. The generated item
+icon and model texture are not sampled. Pumpkin and Bloody Scales reuse their
+Gramados Expansion ingredients, Spongebob uses sponge. These estimates are
+provisional and can be overridden with specific recipes.
+Installing another pack that supplies the same supplemental roll ID may
+cause a duplicate; remove that roll from the generated pack or update the
+registry and export again. In-game verification is still needed.
+
+The empty Java loader source is in `scripts/forge1122/ForgePackLoader.java`.
+The browser embeds its Java 8 class bytes and substitutes the fixed-length
+UUID placeholder in the class name and annotation. No stub annotation is
+bundled in the generated JAR.
+
+Run automated checks:
+
+```bash
+node scripts/test-inventory-icon.cjs
+node scripts/test-minecraft-pack-export.cjs /tmp/trin-export-test.jar
+node scripts/test-garage-export-selection.cjs
+unzip -t /tmp/trin-export-test.jar
+node scripts/test-configuration-editing.cjs
+node scripts/test-vehicle-identity.cjs
+```

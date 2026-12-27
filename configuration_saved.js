@@ -1,6 +1,8 @@
+import { isExportVehicle, downloadGarageMinecraftPack } from "./minecraft_pack_export_ui.js";
+import { selectGarageVehicles } from "./garage_export_selection.js";
 import { loadCustomWraps } from "./custom_wraps.js";
 import { delete_saved_configuration, calculatePrice, save_new_configuration, get_saved_configurations } from "./comunicator.js";
-import { trinCarModels, partMapping, get_texture, get_interior_texture_type } from "./data.js";
+import { get_vehicle_model, get_vehicle_id, partMapping, get_texture, get_interior_texture_type } from "./data.js";
 import { addTextureToModel } from "./three_model_viewer.js";
 import { createRenderPanel } from "./configurator_renderer.js";
 import * as THREE from 'three';
@@ -34,7 +36,51 @@ function read_configurations() {
         importInput.click();
     });
 
-    saved_configurations_container.appendChild(importButton);
+    const toolbar = document.createElement('div');
+    toolbar.className = 'garage-toolbar';
+    toolbar.appendChild(importButton);
+    const garageButton = document.createElement('button');
+    garageButton.classList.add('saved-configuration-card-button');
+    garageButton.textContent = 'Export to Trin Pack';
+    garageButton.title = 'Choose vehicles to export as a Minecraft 1.12.2 JAR';
+    const exportStatus = document.createElement('div');
+    exportStatus.className = 'garage-export-status';
+    exportStatus.setAttribute('role', 'status');
+    exportStatus.setAttribute('aria-live', 'polite');
+    garageButton.addEventListener('click', async () => {
+        garageButton.disabled = true;
+        try {
+            const selected = await selectGarageVehicles(get_saved_configurations(), isExportVehicle);
+            if (!selected) return;
+            exportStatus.textContent = 'Preparing Minecraft 1.12.2 garage export…';
+            const result = await downloadGarageMinecraftPack(selected, (current, total, name) => {
+                exportStatus.textContent = 'Generating ' + current + '/' + total + ': ' + name;
+            });
+            exportStatus.textContent = result.exported
+                ? 'Downloaded ' + result.exported + ' of ' + result.total + ' vehicles (Minecraft 1.12.2).'
+                : 'No supported vehicles could be exported.';
+            if (result.skipped.length) {
+                const details = document.createElement('details');
+                const summary = document.createElement('summary');
+                summary.textContent = result.skipped.length + ' skipped vehicle(s)';
+                const list = document.createElement('ul');
+                for (const {name, reason} of result.skipped) {
+                    const line = document.createElement('li');
+                    line.textContent = name + ': ' + reason;
+                    list.appendChild(line);
+                }
+                details.append(summary, list);
+                exportStatus.appendChild(details);
+            }
+        } catch (error) {
+            console.error('Garage export failed:', error);
+            exportStatus.textContent = 'Garage export failed: ' + error.message;
+        } finally {
+            garageButton.disabled = false;
+        }
+    });
+    toolbar.append(garageButton, exportStatus);
+    saved_configurations_container.appendChild(toolbar);
 
     // Copy the list and reverse it
     let saved_configurations_copy = saved_configurations.slice();
@@ -257,13 +303,14 @@ export function create_saved_configuration_card(configuration) {
     renderer.classList.add('saved-configuration-card-renderer');
 
     // Get the model from the trinCarModels array
-    const model = trinCarModels.find((model) => model.variant === configuration.model);
+    const model = get_vehicle_model(configuration);
 
     // Create a renderer using createRenderPanel
-    const rendererPanel = createRenderPanel(model, configuration.texture_url);
-
-    // Add the renderer to the renderer div
-    renderer.appendChild(rendererPanel);
+    if (model) {
+        renderer.appendChild(createRenderPanel(model, configuration.texture_url));
+    } else {
+        renderer.textContent = 'Vehicle is not available in the current catalogue.';
+    }
 
     //----------------------------------------------------------------------------------------------------------
 
@@ -331,8 +378,9 @@ export function create_saved_configuration_card(configuration) {
     const editButton = document.createElement('button');
     editButton.classList.add('saved-configuration-card-button');
     editButton.textContent = 'Edit';
+    editButton.disabled = !model;
     editButton.addEventListener('click', () => {
-        const params = new URLSearchParams({ model: configuration.model, edit: configuration.id });
+        const params = new URLSearchParams({ model: get_vehicle_id(model) || configuration.model, edit: configuration.id });
         window.location.href = `trin_configurator.html?${params}`;
     });
     buttonLine.appendChild(editButton);

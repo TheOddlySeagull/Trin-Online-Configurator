@@ -25,11 +25,11 @@ function generate_header() {
     var my_configurations = document.createElement("div");
     my_configurations.setAttribute("class", "my-configurations");
 
-    // Create a "a" element for the "My Configurations" button
+    // Create a "a" element for the "My Garage" button
     var my_configurations_button = document.createElement("a");
     my_configurations_button.setAttribute("href", "./trin_user_configurations.html");
     my_configurations_button.setAttribute("class", "my-configurations-link");
-    my_configurations_button.innerHTML = "My Configurations";
+    my_configurations_button.innerHTML = "My Garage";
 
     // Add the "a" element to the div
     my_configurations.appendChild(my_configurations_button);
