@@ -68,6 +68,8 @@ export function createRenderPanel(model, obj_texture = model.obj_texture, previo
     return renderPanel;
   }
   // Add the renderer to the div
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+  renderer.domElement.setAttribute("aria-label", "Interactive vehicle preview");
   renderPanel.appendChild(renderer.domElement);
 
   // Load the 3D model
@@ -116,6 +118,24 @@ export function createRenderPanel(model, obj_texture = model.obj_texture, previo
   controls.dampingFactor = 0.05; // Same orbit inertia as the bicycle preview
   controls.enableZoom = true;
 
+  const tools = document.createElement('div');
+  tools.className = 'vehicle-view-tools';
+  const hint = document.createElement('span');
+  hint.textContent = matchMedia('(pointer: coarse)').matches ? 'Drag to rotate · Pinch to zoom' : 'Drag to rotate · Scroll to zoom';
+  const reset = document.createElement('button');
+  reset.className = 'sub-button';
+  reset.type = 'button';
+  reset.textContent = 'Reset view';
+  reset.disabled = true;
+  reset.onclick = () => {
+    if (!sphere || !fitDistance) return;
+    controls.target.copy(sphere.center);
+    camera.position.set(6, 4, 7).normalize().multiplyScalar(fitDistance).add(controls.target);
+    controls.update();
+  };
+  tools.append(hint, reset);
+  renderPanel.append(tools);
+
   let sphere = null;
   let fitDistance = 0;
   let lastWidth = 0, lastHeight = 0;
@@ -144,6 +164,7 @@ export function createRenderPanel(model, obj_texture = model.obj_texture, previo
       camera.position.sub(controls.target).multiplyScalar(distance / fitDistance).add(controls.target);
     }
     fitDistance = distance;
+    reset.disabled = false;
     camera.near = Math.min(0.1, Math.max(0.001, sphere.radius / 1000));
     camera.far = Math.max(1000, distance * 10);
     camera.updateProjectionMatrix();
@@ -206,11 +227,12 @@ export function createRenderPanel(model, obj_texture = model.obj_texture, previo
       controls.dispose();
       disposeModel(scene);
       renderer.dispose();
+      renderer.forceContextLoss();
       return;
     }
     if (!lastWidth || !lastHeight) resize(); // Measure after attachment.
     controls.update();
-    renderer.render(scene, camera);
+    if (!document.hidden) renderer.render(scene, camera);
     requestAnimationFrame(animate);
   }
 

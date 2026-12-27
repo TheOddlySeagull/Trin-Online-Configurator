@@ -47,18 +47,32 @@ function read_configurations() {
     exportStatus.className = 'garage-export-status';
     exportStatus.setAttribute('role', 'status');
     exportStatus.setAttribute('aria-live', 'polite');
+    let lastDownloadURL;
     garageButton.addEventListener('click', async () => {
         garageButton.disabled = true;
         try {
             const selected = await selectGarageVehicles(get_saved_configurations(), isExportVehicle);
             if (!selected) return;
+            if (lastDownloadURL) URL.revokeObjectURL(lastDownloadURL);
+            lastDownloadURL = null;
+            // Mobile browsers may block downloads started after asynchronous generation.
+            const autoDownload = !matchMedia('(pointer: coarse)').matches;
             exportStatus.textContent = 'Preparing Minecraft 1.12.2 garage export…';
             const result = await downloadGarageMinecraftPack(selected, (current, total, name) => {
                 exportStatus.textContent = 'Generating ' + current + '/' + total + ': ' + name;
-            });
+            }, autoDownload);
             exportStatus.textContent = result.exported
-                ? 'Downloaded ' + result.exported + ' of ' + result.total + ' vehicles (Minecraft 1.12.2).'
+                ? 'Prepared ' + result.exported + ' of ' + result.total + ' vehicles (Minecraft 1.12.2).'
                 : 'No supported vehicles could be exported.';
+            if (result.pack) {
+                lastDownloadURL = URL.createObjectURL(result.pack.blob);
+                const link = document.createElement('a');
+                link.className = 'garage-download-link';
+                link.href = lastDownloadURL;
+                link.download = result.pack.filename;
+                link.textContent = autoDownload ? 'Download again' : 'Download Minecraft JAR';
+                exportStatus.append(document.createElement('br'), link);
+            }
             if (result.skipped.length) {
                 const details = document.createElement('details');
                 const summary = document.createElement('summary');
@@ -306,8 +320,26 @@ export function create_saved_configuration_card(configuration) {
     const model = get_vehicle_model(configuration);
 
     // Create a renderer using createRenderPanel
+    let previewObserver;
     if (model) {
-        renderer.appendChild(createRenderPanel(model, configuration.texture_url));
+        const placeholder = document.createElement('p');
+        placeholder.className = 'garage-preview-placeholder';
+        placeholder.textContent = 'Loading vehicle preview…';
+        renderer.append(placeholder);
+        previewObserver = new IntersectionObserver(([entry]) => {
+            if (!renderer.isConnected) { previewObserver.disconnect(); return; }
+            if (entry.isIntersecting) {
+                if (!renderer.querySelector('.configurator-central-model-render-panel')) {
+                    const panel = createRenderPanel(model, configuration.texture_url);
+                    // The ID is only needed by the main configurator, not garage previews.
+                    panel.removeAttribute('id');
+                    renderer.replaceChildren(panel);
+                }
+            } else if (renderer.firstChild !== placeholder) {
+                renderer.replaceChildren(placeholder);
+            }
+        }, {rootMargin: '100px 0px'});
+        previewObserver.observe(renderer);
     } else {
         renderer.textContent = 'Vehicle is not available in the current catalogue.';
     }
@@ -348,6 +380,7 @@ export function create_saved_configuration_card(configuration) {
         delete_saved_configuration(configuration);
 
         // Remove the card from the saved-configurations-container div
+        previewObserver?.disconnect();
         cardDiv.remove();
     });
 

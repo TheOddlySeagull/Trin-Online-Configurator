@@ -229,7 +229,7 @@ function garagePackID() {
     return id;
 }
 
-export async function downloadGarageMinecraftPack(configurations, onProgress = () => {}) {
+export async function downloadGarageMinecraftPack(configurations, onProgress = () => {}, autoDownload = true) {
     const customWraps = loadCustomWraps();
     const {entries, skipped} = planGarageExport(configurations, customWraps);
     const prepared = [];
@@ -257,8 +257,7 @@ export async function downloadGarageMinecraftPack(configurations, onProgress = (
         renderer?.forceContextLoss();
     }
 
-    if (prepared.length) {
-        downloadPack(buildGaragePack(prepared, garagePackID(), customWraps, wrapAssets));
-    }
-    return {exported: prepared.length, skipped, total: configurations.length};
+    const pack = prepared.length ? buildGaragePack(prepared, garagePackID(), customWraps, wrapAssets) : null;
+    if (pack && autoDownload) downloadPack(pack);
+    return {exported: prepared.length, skipped, total: configurations.length, pack};
 }

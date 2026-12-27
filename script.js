@@ -10,10 +10,6 @@ const civilModelList = []
 const txsModelList = []
 const commercialModelList = []
 
-// Recalculate and render the models when the window is resized
-window.addEventListener("resize", () => {
-  generateCivilVehicleMenu();
-});
 
 // Function to create a civil model card
 function createCivilModelCard(model) {
@@ -39,6 +35,8 @@ function createCivilModelCard(model) {
   // Create an <img> element for the model image
   const modelImage = document.createElement("img");
   modelImage.src = model.image;
+  modelImage.loading = "lazy";
+  modelImage.decoding = "async";
   modelImage.alt = model.name;
 
   modelImageLink.appendChild(modelImage); // Wrap the image inside the anchor tag
@@ -127,6 +125,8 @@ function createTXSModelCard(model) {
   // Create an <img> element for the model image
   const modelImage = document.createElement("img");
   modelImage.src = model.image;
+  modelImage.loading = "lazy";
+  modelImage.decoding = "async";
   modelImage.alt = model.name;
 
   modelImageLink.appendChild(modelImage); // Wrap the image inside the anchor tag
@@ -214,6 +214,8 @@ function createCommercialModelCard(model) {
   // Create an <img> element for the model image
   const modelImage = document.createElement("img");
   modelImage.src = model.image;
+  modelImage.loading = "lazy";
+  modelImage.decoding = "async";
   modelImage.alt = model.name;
 
   modelImageLink.appendChild(modelImage); // Wrap the image inside the anchor tag

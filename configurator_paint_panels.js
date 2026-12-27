@@ -52,7 +52,9 @@ function createCycleButton_Layer() {
     // ----------------------------------------------------------------------
   
     // Left arrow button
-    const leftArrowButton = document.createElement("div");
+    const leftArrowButton = document.createElement("button");
+    leftArrowButton.type = "button";
+    leftArrowButton.setAttribute("aria-label", "Previous option");
     leftArrowButton.classList.add("paint-option-cycle-button-arrow");
   
     // Add the onclick function to the left arrow button
@@ -74,7 +76,9 @@ function createCycleButton_Layer() {
     // ----------------------------------------------------------------------
   
     // Right arrow button
-    const rightArrowButton = document.createElement("div");
+    const rightArrowButton = document.createElement("button");
+    rightArrowButton.type = "button";
+    rightArrowButton.setAttribute("aria-label", "Next option");
     rightArrowButton.classList.add("paint-option-cycle-button-arrow");
   
     // Add the onclick function to the right arrow button
@@ -118,7 +122,9 @@ function createCycleButton_LayerType(default_option = "Paint") {
     // ----------------------------------------------------------------------
 
     // Left arrow button
-    const leftArrowButton = document.createElement("div");
+    const leftArrowButton = document.createElement("button");
+    leftArrowButton.type = "button";
+    leftArrowButton.setAttribute("aria-label", "Previous option");
     leftArrowButton.classList.add("paint-option-cycle-button-arrow");
 
     // Add the onclick function to the left arrow button
@@ -140,7 +146,9 @@ function createCycleButton_LayerType(default_option = "Paint") {
     // ----------------------------------------------------------------------
 
     // Right arrow button
-    const rightArrowButton = document.createElement("div");
+    const rightArrowButton = document.createElement("button");
+    rightArrowButton.type = "button";
+    rightArrowButton.setAttribute("aria-label", "Next option");
     rightArrowButton.classList.add("paint-option-cycle-button-arrow");
 
     // Add the onclick function to the right arrow button
@@ -435,7 +443,7 @@ function createButtonSpecificPanel_ExteriorLayers_Selector_LayerType() {
 
         // Add a link to the upload page
         const uploadLink = document.createElement("a");
-        uploadLink.href = "upload_texture.html";
+        uploadLink.href = "upload_texture.html?" + new URLSearchParams({from: window.location.search});
         uploadLink.target = "_blank";
         uploadLink.rel = "noopener";
         uploadLink.textContent = "Add a custom wrap";
@@ -512,6 +520,14 @@ function updateButtonSpecificPanel_ExteriorLayers_Selector_LayerType() {
 
 window.addEventListener("storage", (event) => {
     if (["uploadedTextures", "uploadedSkins"].includes(event.key) &&
+        document.getElementById("exterior-layer-type-selector")) {
+        updateButtonSpecificPanel_ExteriorLayers_Selector_LayerType();
+    }
+});
+
+// Mobile browsers may suspend the original configurator tab while a wrap is uploaded.
+window.addEventListener("focus", () => {
+    if (exterior_LayerType_Options[currentPaint_Type_Index] === "CustomTiled" &&
         document.getElementById("exterior-layer-type-selector")) {
         updateButtonSpecificPanel_ExteriorLayers_Selector_LayerType();
     }

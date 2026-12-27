@@ -14,15 +14,16 @@
 .finish[aria-pressed=true] {outline:3px solid #3585bb;outline-offset:-3px}
 .swatch {height:32px;display:block;background-size:cover;background-position:center}
 .bike-tools {display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:12px 0}
-@media(max-width:700px){.bike-layout{grid-template-columns:1fr}}
+@media(max-width:850px){.bike-layout{grid-template-columns:minmax(0,1fr);gap:12px}#bike-view{height:36svh;min-height:220px}#finishes{max-height:none;overflow:visible}.bike-tools button,.bike-tools input, #finish-type{min-height:44px;font-size:16px}.finish{min-height:64px}}
+@media(max-width:850px) and (min-height:501px){.bike-layout>section:first-child{position:sticky;top:0;z-index:2;background:#ddd;padding-bottom:4px}.bike-layout #status{font-size:13px;margin:4px 0}.bike-layout .bike-tools{margin:6px 0}}
 </style>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.154.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.154.0/examples/jsm/"}}</script>
 </head>
 <body>
-<header><a href="./index.html"><div class="header-image-cluster"><img class="logo" src="./img/trin_logo.png" alt="Trin Logo"><img class="header-image" src="./img/fancy_trin_text.png" alt="Trin"></div></a></header>
+<header><a href="./index.html"><div class="header-image-cluster"><img class="logo" src="./img/trin_logo.png" alt="Trin Logo"><img class="header-image" src="./img/fancy_trin_text.png" alt="Trin"></div></a><div class="my-configurations"><a href="./trin_user_configurations.html" class="my-configurations-link">My Garage</a></div></header>
 <main>
 <h2>IVV Bicycle — experimental Trin paint configurator</h2>
-<p>Choose a factory finish or custom colour. Drag to rotate and scroll to zoom.</p>
+<p>Choose a factory finish or custom colour. Drag to rotate. Scroll or pinch to zoom.</p>
 <div class="bike-layout"><section><div id="bike-view"></div><p id="status" role="status">Loading bicycle assets…</p><div class="bike-tools"><button id="download" disabled>Download PNG texture</button><button id="reset" disabled>Reset view</button></div></section>
 <section><label for="finish-type">Finish type</label> <select id="finish-type"><option value="factoryColors">Factory paint</option><option value="factoryWraps">Factory wrap</option><option value="factoryWoods">Wood (experimental)</option></select>
 <div class="bike-tools"><label for="custom">Custom colour</label><input id="custom" type="color" value="#F2FAFF"></div>

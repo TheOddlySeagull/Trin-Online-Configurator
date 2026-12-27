@@ -1382,3 +1382,208 @@ Custom Tiled Upload Styles
     font-size: 12px;
     color: #dedede;
 }
+
+/* Responsive controls, shared by the configurator, garage and wrap library. */
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible,
+[role="button"]:focus-visible {
+    outline: 2px solid #99ffff;
+    outline-offset: 3px;
+}
+.configurator-central-model-render-panel { position: relative; }
+.configurator-central-model-render-panel canvas { touch-action: none; }
+.vehicle-view-tools {
+    position: absolute;
+    inset: auto 8px 8px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 8px;
+    pointer-events: none;
+}
+.vehicle-view-tools span {
+    padding: 3px 6px;
+    background: #222c;
+    color: #eee;
+    font-size: 12px;
+    border-radius: 4px;
+}
+.vehicle-view-tools button {
+    pointer-events: auto;
+    min-height: 44px;
+    padding: 6px 12px;
+    font-size: 14px;
+    white-space: nowrap;
+}
+.garage-preview-placeholder { padding: 16px; text-align: center; }
+.custom-tiled-upload-container + .custom-tiled-upload-container { margin-top: 16px; }
+.custom-tiled-upload-container input { box-sizing: border-box; max-width: 100%; font-size: 16px; }
+.custom-tiled-upload-container input[type="url"] { width: min(100%, 480px); padding: 10px; }
+.custom-tiled-upload-container button { min-height: 44px; cursor: pointer; }
+#uploaded-skins-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr));
+    width: 100%;
+    gap: 12px;
+}
+.custom-tiled-preview { box-sizing: border-box; width: 100%; height: auto; flex-direction: column; padding: 8px; gap: 6px; }
+.custom-tiled-preview-image { width: 100%; height: 100px; }
+.custom-tiled-preview p { margin: 0; overflow-wrap: anywhere; max-width: 100%; text-align: center; }
+.garage-download-link { display: inline-block; padding: 10px; color: #004747; font-weight: bold; }
+
+/* On touch screens, no action should require precision tapping. */
+@media (pointer: coarse) {
+    .main-button, .sub-button, .paint-option-button, .saved-configuration-card-button,
+    .paint-option-cycle-button-arrow, .garage-export-choice, .garage-export-selection-toolbar label {
+        min-height: 44px;
+        box-sizing: border-box;
+    }
+    .garage-export-dialog input[type="checkbox"] { width: 22px; height: 22px; }
+}
+
+/* The desktop three-column editor becomes a vertically scrolling workspace.
+   Keep the preview in sight while browsing finishes, with scroll outside it. */
+@media (max-width: 850px), (max-height: 500px) and (pointer: coarse) {
+    html, body { height: auto; min-height: 100%; }
+    main { padding: 12px; overflow-wrap: anywhere; }
+    main > h1 { font-size: 26px; line-height: 1.2; }
+    main > h2 { font-size: 21px; line-height: 1.3; }
+    header { padding: 8px 12px; gap: 8px; }
+    header > a, .header-image-cluster { min-width: 0; }
+    .logo { width: 38px; margin-right: 6px; }
+    .header-image { width: 76px; max-width: 100%; }
+    .my-configurations-link {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        box-sizing: border-box;
+        margin: 0;
+        padding: 6px 10px;
+        font-size: 16px;
+        white-space: nowrap;
+    }
+    footer { height: auto; min-height: 64px; padding: 8px 12px; font-size: 13px; }
+
+    /* Preserve the catalogue's horizontal browsing, with one full card on a phone. */
+    .civil-model-container, .txs-model-container, .commercial-model-container {
+        scroll-snap-type: x proximity;
+        gap: 10px;
+        padding-bottom: 12px;
+    }
+    .civil-model-card, .txs-model-card, .commercial-model-card {
+        box-sizing: border-box;
+        flex: 0 0 min(340px, 90%);
+        min-width: 0;
+        height: auto;
+        padding: 12px;
+        scroll-snap-align: start;
+    }
+    .civil-model-title, .txs-model-title, .commercial-model-title { box-sizing: border-box; font-size: 22px; padding: 6px; }
+    .civil-model-variant, .txs-model-variant, .commercial-model-variant { box-sizing: border-box; }
+    .civil-model-details, .txs-model-details, .commercial-model-details { box-sizing: border-box; width: 100%; text-align: left; }
+    .civil-model-base-part-title, .txs-model-base-part-title, .commercial-model-base-part-title { width: 100%; }
+    .civil-model-generate-button, .txs-model-generate-button, .commercial-model-generate-button {
+        min-height: 44px; width: 100%; margin-top: auto;
+    }
+
+    .model-configurator-container { height: auto; min-width: 0; width: 100%; margin: 0; }
+    .configurator-header { height: auto; min-height: 66px; padding: 8px; align-items: center; gap: 8px; }
+    .configurator-header-full-model { min-width: 0; overflow-wrap: anywhere; }
+    .configurator-header h2 { font-size: 18px; text-align: left; line-height: 1.2; }
+    .configurator-header h3 { font-size: 14px; line-height: 1.3; }
+    .configurator-header-price { flex: 0 0 auto; text-align: right; }
+    .configurator-header-price h2 { text-align: right; }
+    .configurator-header-small-model { display: none; }
+    .configurator-central { display: flex; flex-direction: column; height: auto; overflow: visible; }
+    .configurator-central > .configurator-central-model-render-panel {
+        order: -1;
+        position: sticky;
+        top: 0;
+        z-index: 3;
+        flex: none;
+        box-sizing: border-box;
+        width: 100%;
+        height: clamp(210px, 40vh, 360px);
+        height: clamp(210px, 40svh, 360px);
+        background: #333;
+        border-bottom: 2px solid #99ffff;
+    }
+    .configurator-central > .configurator-central-button-panel:not(.configurator-central-buttonspecific-panel) {
+        box-sizing: border-box;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
+        gap: 8px;
+        padding: 10px;
+    }
+    .configurator-central-button-panel, .configurator-central-buttonspecific-panel {
+        box-sizing: border-box;
+        width: 100%; min-width: 0; height: auto; overflow: visible;
+    }
+    .configurator-central-button-panel h2 { grid-column: 1 / -1; width: 100%; margin: 0; font-size: 16px; }
+    .button_category_container { box-sizing: border-box; padding: 0; width: 100%; min-width: 0; }
+    .button_category_container .main-button, .button_category_container .sub-button { width: 100%; margin: 0; min-height: 44px; padding: 8px; }
+    .configuration-save-status { grid-column: 1 / -1; margin: 0; }
+    .configuration-save-status:empty { display: none; }
+    .configurator-central-buttonspecific-panel { padding: 8px; gap: 8px; }
+    .paint-option-selected, .paint-option-selector { box-sizing: border-box; width: 100%; padding: 8px; gap: 8px; overflow: visible; }
+    .paint-option-selected { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .paint-option-selected > h1, .paint-option-selected > button { grid-column: 1 / -1; text-align: center; }
+    .paint-option-selector .interior-option-selector, .paint-option-list-container {
+        display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
+        overflow: visible; overscroll-behavior: auto;
+    }
+    .interior-option-selector > :not(.paint-option-container):not(.interior-option-container) { grid-column: 1 / -1; }
+    .interior-option-selector:empty { display: none; }
+    .paint-option-cycle-button-container:empty { display: none; }
+    .paint-option-cycle-button-arrow { min-height: 44px; font-size: 16px; }
+    .paint-option-cycle-button-text { min-height: 44px; text-align: center; }
+    .paint-option-container, .interior-option-container { height: auto; min-height: 84px; min-width: 0; }
+    .paint-option-container-color, .interior-option-container-color { height: 48px; }
+    .paint-option-container-name, .interior-option-container-name {
+        height: auto; min-height: 36px; padding: 4px 6px; font-size: 13px; line-height: 1.25;
+        flex-wrap: wrap; gap: 2px 6px; overflow-wrap: anywhere;
+    }
+    .paint-option-container-name > *, .interior-option-container-name > * { min-width: 0; max-width: 100%; }
+
+    .saved-configuration-card-main { min-width: 0; margin: 16px 0 24px; box-shadow: 3px 3px 3px #000; }
+    .saved-configuration-card-title, .saved-configuration-card-central, .saved-configuration-card-price,
+    .saved-configuration-card-button-panel { box-sizing: border-box; }
+    .saved-configuration-card-title { padding: 4px 8px; text-align: center; overflow-wrap: anywhere; }
+    .saved-configuration-card-title p { margin: 2px 0; }
+    .saved-configuration-card-central { flex-direction: column; }
+    .saved-configuration-card-renderer { order: -1; flex: none; width: 100%; height: clamp(200px, 55vw, 350px); background: #333; }
+    .saved-configuration-card-details { box-sizing: border-box; width: 100%; border-right: 0; border-top: 2px solid #000; padding: 8px 12px; }
+    .saved-configuration-card-button-panel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 8px; gap: 8px; }
+    .saved-configuration-card-button { box-sizing: border-box; min-height: 44px; font-size: 15px; margin: 0; padding: 6px; overflow-wrap: anywhere; }
+    .garage-toolbar .saved-configuration-card-button { flex-basis: 100%; }
+    .trin-dialog { max-height: calc(100% - 20px); max-height: calc(100dvh - 20px); padding: 14px; overflow: auto; }
+    .trin-dialog-actions { gap: 8px; flex-wrap: wrap; }
+    .trin-dialog-actions button { min-height: 44px; }
+    .garage-export-checklist { max-height: min(42vh, 360px); max-height: min(42dvh, 360px); }
+    .garage-export-dialog-actions button { flex: 1 1 110px; }
+    .custom-tiled-upload-container { box-sizing: border-box; min-width: 0; padding: 12px; align-items: stretch; }
+}
+
+/* A sticky canvas would cover too much of a short landscape display. */
+@media (max-height: 500px) {
+    .configurator-central > .configurator-central-model-render-panel { position: relative; }
+    .garage-export-checklist { max-height: 35vh; }
+}
+#bike-view canvas { touch-action: none; }
+.vehicle-view-tools .sub-button { width: auto; margin: 0; }
+@media (max-width: 850px), (max-height: 500px) and (pointer: coarse) {
+    .configurator-header { color: #99ffff; text-shadow: 1px 1px #000; }
+    .configurator-central > .configurator-central-button-panel:not(.configurator-central-buttonspecific-panel) > h2 { display: none; }
+    .configurator-central-button-panel [data-action="paint"] { order: -2; }
+    .configurator-central-button-panel [data-action="interior"] { order: -1; }
+    .paint-option-selected > h1 { color: #99ffff; text-shadow: 1px 1px #000; }
+    .configurator-central-buttonspecific-panel.configurator-central-button-panel h2 { color: #99ffff; padding: 6px; box-sizing: border-box; }
+}
+@media (max-width: 850px) and (min-height: 501px) {
+    .configurator-central button, .configurator-central input,
+    .configurator-central .paint-option-container, .configurator-central .interior-option-container {
+        scroll-margin-top: clamp(218px, 41svh, 370px);
+    }
+}
+.garage-export-choice-text { flex: 1; }
+.garage-export-choice { min-height: 44px; box-sizing: border-box; }
