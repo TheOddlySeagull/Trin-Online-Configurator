@@ -1041,6 +1041,18 @@ export const trinCarModels = [
                 URL: 'https://trin.legends-of-gramdatis.com/model_img/layers/Trin_Keipan_Cross_Paint1.png',
                 shaders_grayscale: '#606060',
             },
+            {
+                id: 2,
+                type: "Layer",
+                URL: 'https://trin.legends-of-gramdatis.com/model_img/layers/Trin_Keipan_Cross_Paint2.png',
+                shaders_grayscale: '#606060',
+            },
+            {
+                id: 3,
+                type: "Layer",
+                URL: 'https://trin.legends-of-gramdatis.com/model_img/layers/Trin_Keipan_Cross_Paint3.png',
+                shaders_grayscale: '#606060',
+            },
         ],
     },
     {// Trin Rodeo
