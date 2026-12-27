@@ -56,3 +56,14 @@ document.getElementById('upload-button').onclick = () => {
     reader.readAsDataURL(file);
 };
 renderWraps();
+
+const previous = new URLSearchParams(window.location.search).get('from');
+if (previous) {
+    const params = new URLSearchParams(previous);
+    if (params.has('model')) {
+        const link = document.getElementById('return-to-configurator');
+        link.href = 'trin_configurator.html?' + params;
+        link.textContent = 'Reopen vehicle configurator';
+        document.getElementById('wrap-return-note').hidden = false;
+    }
+}

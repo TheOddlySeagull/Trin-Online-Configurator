@@ -64,7 +64,9 @@ function createCycleButton_InteriorTrim() {
     // ----------------------------------------------------------------------
   
     // Left arrow button
-    const leftArrowButton = document.createElement("div");
+    const leftArrowButton = document.createElement("button");
+    leftArrowButton.type = "button";
+    leftArrowButton.setAttribute("aria-label", "Previous option");
     leftArrowButton.classList.add("paint-option-cycle-button-arrow");
   
     // Add the onclick function to the left arrow button
@@ -86,7 +88,9 @@ function createCycleButton_InteriorTrim() {
     // ----------------------------------------------------------------------
   
     // Right arrow button
-    const rightArrowButton = document.createElement("div");
+    const rightArrowButton = document.createElement("button");
+    rightArrowButton.type = "button";
+    rightArrowButton.setAttribute("aria-label", "Next option");
     rightArrowButton.classList.add("paint-option-cycle-button-arrow");
   
     // Add the onclick function to the right arrow button
@@ -138,7 +142,9 @@ function createCycleButton_AccentType() {
     // ----------------------------------------------------------------------
   
     // Left arrow button
-    const leftArrowButton = document.createElement("div");
+    const leftArrowButton = document.createElement("button");
+    leftArrowButton.type = "button";
+    leftArrowButton.setAttribute("aria-label", "Previous option");
     leftArrowButton.classList.add("paint-option-cycle-button-arrow");
   
     // Add the onclick function to the left arrow button
@@ -160,7 +166,9 @@ function createCycleButton_AccentType() {
     // ----------------------------------------------------------------------
   
     // Right arrow button
-    const rightArrowButton = document.createElement("div");
+    const rightArrowButton = document.createElement("button");
+    rightArrowButton.type = "button";
+    rightArrowButton.setAttribute("aria-label", "Next option");
     rightArrowButton.classList.add("paint-option-cycle-button-arrow");
   
     // Add the onclick function to the right arrow button

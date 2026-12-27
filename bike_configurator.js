@@ -122,11 +122,17 @@ async function start(){
     const material=new THREE.MeshBasicMaterial({map:texture,side:THREE.DoubleSide,alphaTest:.1});
     model.traverse(o=>{if(o.isMesh)o.material=material;});
     scene.add(model);
-    const bounds=new THREE.Box3().setFromObject(model), center=bounds.getCenter(new THREE.Vector3()), size=bounds.getSize(new THREE.Vector3());
-    const distance=Math.max(size.x,size.y,size.z)*1.6;
-    function reset(){controls.target.copy(center);camera.position.copy(center).add(new THREE.Vector3(distance,.6*distance,distance));controls.update();}
-    reset();
-    function resize(){const w=viewport.clientWidth,h=viewport.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+    const bounds=new THREE.Box3().setFromObject(model), sphere=bounds.getBoundingSphere(new THREE.Sphere());
+    let fit=0;
+    function reset(){controls.target.copy(sphere.center);camera.position.set(1,.6,1).normalize().multiplyScalar(fit).add(sphere.center);controls.update();}
+    function resize(){
+        const w=viewport.clientWidth,h=viewport.clientHeight;if(!w||!h)return;
+        renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+        const vertical=camera.fov*Math.PI/360;
+        const distance=Math.max(sphere.radius,.01)*1.12/Math.sin(Math.min(vertical,Math.atan(Math.tan(vertical)*camera.aspect)));
+        if(fit){camera.position.sub(controls.target).multiplyScalar(distance/fit).add(controls.target);fit=distance;controls.update();}
+        else{fit=distance;reset();}
+    }
     new ResizeObserver(resize).observe(viewport);resize();
     renderer.setAnimationLoop(()=>{controls.update();renderer.render(scene,camera);});
     document.getElementById('reset').disabled=false;document.getElementById('reset').onclick=reset;

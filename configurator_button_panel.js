@@ -14,6 +14,7 @@ Utility functions (buttons)
 function createPanelButton(label) {
   const buttonContainer = document.createElement("div");
   buttonContainer.classList.add("button_category_container");
+  buttonContainer.dataset.action = label.toLowerCase().replace(/ /g, "-");
 
   const mainButton = document.createElement("button");
   mainButton.classList.add("main-button");
@@ -27,11 +28,14 @@ function createPanelButton(label) {
 function createPanelToggleButton(label, subButtons) {
   const buttonContainer = document.createElement("div");
   buttonContainer.classList.add("button_category_container");
+  buttonContainer.dataset.action = label.toLowerCase().replace(/ /g, "-");
 
   const mainButton = document.createElement("button");
   mainButton.classList.add("main-button");
   mainButton.textContent = label;
   buttonContainer.appendChild(mainButton);
+
+  mainButton.setAttribute("aria-expanded", "false");
 
   // Create sub-buttons
   for (const subButtonLabel of subButtons) {
@@ -44,6 +48,7 @@ function createPanelToggleButton(label, subButtons) {
 
   // Add event listener to the main button to toggle sub-buttons
   mainButton.addEventListener("click", () => {
+    mainButton.setAttribute("aria-expanded", String(mainButton.getAttribute("aria-expanded") !== "true"));
     for (const subButton of buttonContainer.querySelectorAll("button:not(:first-child)")) {
       subButton.style.display = subButton.style.display === "none" ? "block" : "none";
     }
@@ -125,7 +130,8 @@ export function createButtonPanelDiv(model) {
   buttonPanel.appendChild(saveButton);
 
   // Create and add the "paint" button witho sub-buttons
-  const paintButton = createPanelToggleButton("Paint", sub_button_list);
+  const paintButton = sub_button_list.length === 1
+    ? createPanelButton("Paint") : createPanelToggleButton("Paint", sub_button_list);
   buttonPanel.appendChild(paintButton);
 
   // Create and add the "interior" button without sub-buttons
@@ -216,12 +222,21 @@ export function createButtonPanelDiv(model) {
 
   // Add event listener to the "paint" button to handle main button click
   paintButton.firstElementChild.addEventListener("click", () => {
-    const buttonSpecificPanel = createButtonSpecificPanel("Paint", model);
-    updateButtonSpecificPanel(buttonSpecificPanel);
+    // Keep the currently selected options visible while opening the paint menu.
+    if (sub_button_list.length === 1) {
+      updateButtonSpecificPanel(createButtonSpecificPanel("Monochrome", model));
+    }
   });
+
+  function collapsePaintMenu() {
+    if (sub_button_list.length === 1) return;
+    paintButton.firstElementChild.setAttribute("aria-expanded", "false");
+    paintButton.querySelectorAll(".sub-button").forEach(button => button.style.display = "none");
+  }
 
   // Add event listener to the "interior" button to handle main button click
   interiorButton.firstElementChild.addEventListener("click", () => {
+    collapsePaintMenu();
     const buttonSpecificPanel = createButtonSpecificPanel("Interior", model);
     updateButtonSpecificPanel(buttonSpecificPanel);
   });
@@ -230,6 +245,7 @@ export function createButtonPanelDiv(model) {
   const subButtons = paintButton.querySelectorAll(".sub-button");
   for (const subButton of subButtons) {
     subButton.addEventListener("click", () => {
+      collapsePaintMenu();
       const buttonSpecificPanel = createButtonSpecificPanel(subButton.textContent, model);
       updateButtonSpecificPanel(buttonSpecificPanel);
     });
