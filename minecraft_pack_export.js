@@ -83,12 +83,12 @@ const interiorFinishes = {
 };
 
 // Only registered dashboard variants, not just textures present on disk.
-// _b is brown. There are no Black/Gray & Blue dashboards, and the R2 main
-// console currently has no registered White variant.
+// _b is brown. There are no Black/Gray & Blue dashboards. The Parts Pack
+// tone audit registers the existing R2 White texture.
 const dashboardTones = {
     dashboard_lowend_nr: {prefix: '_lowend_nr_', suffixes: 'gwrtb'},
     dashboard_midend_r1: {prefix: '_midend_r1_', suffixes: 'gwrtb'},
-    dashboard_midend_r2: {prefix: '_midend_r2_', suffixes: 'grtb'},
+    dashboard_midend_r2: {prefix: '_midend_r2_', suffixes: 'gwrtb'},
     dashboard_bottom_lowend: {prefix: '_lowend_', suffixes: 'gwrtb'},
 };
 

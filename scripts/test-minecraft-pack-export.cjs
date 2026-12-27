@@ -185,7 +185,7 @@ function readZip(bytes) {
     assert.ok(getInteriorMaterialLists(interior('trin_heavorum_crewcab_dually','Tan'))[0].includes('mts:iv_tpp.upholstery_pile_tan:0:3'));
     assert.deepEqual(getInteriorPartTones(interior('trin_footpather_phase1','Brown')), ['_brown','_lowend_nr_b','_lowend_b']);
     assert.deepEqual(getInteriorPartTones(interior('trin_footpather_phase2','Tan')), ['_beige','_midend_r1_t','_lowend_t']);
-    assert.deepEqual(getInteriorPartTones(interior('trin_footpather_specialsix','White')), ['_white','_midend_r2_g','_lowend_w']);
+    assert.deepEqual(getInteriorPartTones(interior('trin_footpather_specialsix','White')), ['_white','_midend_r2_w','_lowend_w']);
     assert.deepEqual(getInteriorPartTones(interior('trin_footpather_specialsix','Gray & Blue')), ['_grayblue','_midend_r2_g','_lowend_g']);
     assert.deepEqual(getInteriorPartTones(interior('trin_rodeo_pickup_comfort','Red')), ['_red']);
     for (const variant of ['sedan','hatchback','cabrio']) {
