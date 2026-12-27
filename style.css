@@ -1287,6 +1287,27 @@ Custom Tiled Upload Styles
     font-size: 20px;
     text-align: center;
 }
+.garage-export-version {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+    font-weight: bold;
+    font-size: 14px;
+}
+.garage-export-version select {
+    min-height: 44px;
+    box-sizing: border-box;
+    background: #282828;
+    color: #eee;
+    border: 2px solid #99ffff;
+    padding: 6px 12px;
+    font: inherit;
+    font-size: 16px;
+    max-width: 100%;
+}
 .garage-export-selection-toolbar {
     display: flex;
     align-items: center;

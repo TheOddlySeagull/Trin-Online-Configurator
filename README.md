@@ -124,11 +124,12 @@ migrated against the catalogue. Unknown explicit IDs are not silently remapped.
 This metadata is the foundation for future Minecraft package exports, not a
 JAR exporter by itself. The experimental bike page is separate from this catalogue.
 
-## Minecraft 1.12.2 JAR export
+## Minecraft 1.12.2 / 1.16.5 JAR export
 
 Open **My Garage** and click **Export to Trin Pack** to open a compact
-checklist of your saved vehicles. All vehicles are selected by default;
-deselect any you do not want to include, then confirm to create one ready-to-use
+checklist of your saved vehicles. Choose Minecraft **1.12.2 (Forge)** or
+**1.16.5 (Forge)**. All vehicles are selected by default; deselect any you do
+not want to include, then confirm to create one ready-to-use
 Minecraft content pack. Select just one vehicle for a single-vehicle pack.
 All 51 mapped Trin vehicles
 are supported; the deprecated Footpather V3 and Ropy 2 door are unmapped.
@@ -140,15 +141,17 @@ The garage export shows progress and lists skipped configurations (unsupported
 models, missing textures, duplicate item IDs, or rendering errors). It exports
 all successfully prepared skins in one JAR. When several garage configurations
 have the same Minecraft item ID, the most recently added entry takes precedence.
-Re-exporting from the same browser retains the pack ID and filename, even if
-you choose a different subset of vehicles; replace the old JAR rather than
-installing both. Do not remove previously used skins from an installed pack
+Re-exporting from the same browser retains the pack ID and, for the same
+Minecraft version, filename, even if you choose a different subset of vehicles.
+The 1.16.5 filename ends in `-1.16.5.jar`; the 1.12.2 filename is unchanged.
+Replace the old JAR rather than installing both versions together. Do not remove previously used skins from an installed pack
 without first accounting for vehicles using them in Minecraft.
 
-Test in Minecraft 1.12.2 with Forge, Immersive Vehicles 24.0.0 or later, Trin
-Civil Pack V3/V4 and Trin Part Pack. Put the JAR in the mods folder on both
+Use the matching Forge version, Immersive Vehicles 24.0.0 or later, Trin
+Civil Pack V3/V4 and Trin Part Pack 2.29.0 or later. Put the JAR in the mods folder on both
 client and server if testing multiplayer. In creative mode the skins appear
-in the original vehicle pack tabs.
+in the original vehicle pack tabs. Minecraft 1.16.5 export requires in-game
+verification; later Minecraft versions are not supported.
 
 The export uses each target definition's original model and its actual
 one-based interior tone slots, documented in `minecraft_vehicle_export_data.js`.
@@ -204,18 +207,43 @@ Installing another pack that supplies the same supplemental roll ID may
 cause a duplicate; remove that roll from the generated pack or update the
 registry and export again. In-game verification is still needed.
 
-The empty Java loader source is in `scripts/forge1122/ForgePackLoader.java`.
-The browser embeds its Java 8 class bytes and substitutes the fixed-length
-UUID placeholder in the class name and annotation. No stub annotation is
-bundled in the generated JAR.
+### Version-specific packaging
+
+Both targets share the same skin definitions, texture paths, inventory icons,
+item IDs, tone indices and pack UUID. Minecraft 1.12.2 uses `mcmod.info` and
+resource format 3. Minecraft 1.16.5 uses `META-INF/mods.toml`, resource format 6
+and the Forge 36 Java loader, declaring the required vehicle/parts packs and
+the Decor Pack when a stone finish is used.
+
+The Java loader sources are in `scripts/forge1122/ForgePackLoader.java` and
+`scripts/forge1165/ForgePackLoader.java`. The browser embeds each Java 8
+classfile and substitutes the fixed-length UUID placeholder in the class name
+and annotation. No stub annotation is bundled in either generated JAR.
+
+### Shared material ID dictionary
+
+`utils` is a pinned Git submodule of Trin-Pack-Utils. Every checkout/deployment
+must include it:
+
+```sh
+git submodule update --init --recursive
+```
+
+Serve the website normally, including `utils/minecraft_id_dictionary.json`.
+When exporting for 1.16.5, the browser loads that dictionary and converts
+legacy crafting ingredient IDs (including the estimated and explicit wrap
+dyes) to modern IDs. Quantities remain unchanged. No dictionary copy or
+alternate converter is maintained in the website. A missing dictionary is
+an export error. The 1.12.2 target uses its existing ingredient IDs unchanged.
 
 Run automated checks:
 
 ```bash
 node scripts/test-inventory-icon.cjs
-node scripts/test-minecraft-pack-export.cjs /tmp/trin-export-test.jar
+node scripts/test-minecraft-pack-export.cjs /tmp/trin-export-test.jar /tmp/trin-full-garage.jar /tmp/trin-1165-test.jar
 node scripts/test-garage-export-selection.cjs
 unzip -t /tmp/trin-export-test.jar
+unzip -t /tmp/trin-1165-test.jar
 node scripts/test-configuration-editing.cjs
 node scripts/test-vehicle-identity.cjs
 ```

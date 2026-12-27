@@ -42,7 +42,7 @@ function read_configurations() {
     const garageButton = document.createElement('button');
     garageButton.classList.add('saved-configuration-card-button');
     garageButton.textContent = 'Export to Trin Pack';
-    garageButton.title = 'Choose vehicles to export as a Minecraft 1.12.2 JAR';
+    garageButton.title = 'Choose vehicles and Minecraft version for your JAR';
     const exportStatus = document.createElement('div');
     exportStatus.className = 'garage-export-status';
     exportStatus.setAttribute('role', 'status');
@@ -53,16 +53,17 @@ function read_configurations() {
         try {
             const selected = await selectGarageVehicles(get_saved_configurations(), isExportVehicle);
             if (!selected) return;
+            const {version, configurations} = selected;
             if (lastDownloadURL) URL.revokeObjectURL(lastDownloadURL);
             lastDownloadURL = null;
             // Mobile browsers may block downloads started after asynchronous generation.
             const autoDownload = !matchMedia('(pointer: coarse)').matches;
-            exportStatus.textContent = 'Preparing Minecraft 1.12.2 garage export…';
-            const result = await downloadGarageMinecraftPack(selected, (current, total, name) => {
+            exportStatus.textContent = 'Preparing Minecraft ' + version + ' garage export…';
+            const result = await downloadGarageMinecraftPack(configurations, version, (current, total, name) => {
                 exportStatus.textContent = 'Generating ' + current + '/' + total + ': ' + name;
             }, autoDownload);
             exportStatus.textContent = result.exported
-                ? 'Prepared ' + result.exported + ' of ' + result.total + ' vehicles (Minecraft 1.12.2).'
+                ? 'Prepared ' + result.exported + ' of ' + result.total + ' vehicles (Minecraft ' + version + ').'
                 : 'No supported vehicles could be exported.';
             if (result.pack) {
                 lastDownloadURL = URL.createObjectURL(result.pack.blob);

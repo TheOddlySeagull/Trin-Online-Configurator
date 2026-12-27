@@ -229,7 +229,13 @@ function garagePackID() {
     return id;
 }
 
-export async function downloadGarageMinecraftPack(configurations, onProgress = () => {}, autoDownload = true) {
+export async function downloadGarageMinecraftPack(configurations, version, onProgress, autoDownload) {
+    let dictionary;
+    if (version === '1.16.5') {
+        const response = await fetch(new URL('./utils/minecraft_id_dictionary.json', import.meta.url));
+        if (!response.ok) throw new Error('Cannot load the Trin-Pack-Utils ID dictionary (' + response.status + ').');
+        dictionary = await response.json();
+    }
     const customWraps = loadCustomWraps();
     const {entries, skipped} = planGarageExport(configurations, customWraps);
     const prepared = [];
@@ -257,7 +263,7 @@ export async function downloadGarageMinecraftPack(configurations, onProgress = (
         renderer?.forceContextLoss();
     }
 
-    const pack = prepared.length ? buildGaragePack(prepared, garagePackID(), customWraps, wrapAssets) : null;
+    const pack = prepared.length ? buildGaragePack(prepared, garagePackID(), version, {customWraps, wrapAssets, dictionary}) : null;
     if (pack && autoDownload) downloadPack(pack);
     return {exported: prepared.length, skipped, total: configurations.length, pack};
 }
